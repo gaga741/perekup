@@ -215,6 +215,8 @@ input[type=checkbox]{accent-color:var(--ac1);width:20px;height:20px;flex:0 0 aut
 .ph .inf{display:flex;align-items:center;gap:10px;background:#ffffff10;border:1px solid #ffffff18;border-radius:14px;padding:8px 10px;margin:8px 0 2px}
 .ph .inf .ic{font-size:22px}.ph .inf .it{min-width:0;font-size:11px;color:#aab}.ph .inf .it b{display:block;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph .inf u{text-decoration:none;color:#fff;font-weight:700}.ph .inf u.of{color:#2fe08d}
+
+.ph .sph{display:block;width:100%;height:auto;border-radius:12px;background:linear-gradient(#26305f,#0f1430);margin:8px 0 2px}
 </style>
 <div id="app">
  <header id="hdr"></header>
@@ -854,7 +856,39 @@ function makeNick(who){
   return '@'+pre+t+pick(y);
 }
 function chatAdd(side,o,text){const L=chatS();if(!o.nick)o.nick=makeNick(o.who);const c=G.cars.find(x=>x.id===o.cid);if(c){o.car=title(c);if(c.listed)o.ask=c.listed.price}
-  L.push({id:uid++,side,who:o.who,nick:o.nick,text,oid:side==='b'?o.id:0,day:G.day,car:o.car||'',ask:o.ask||0,price:o.price});while(L.length>80)L.shift()}
+  L.push({id:uid++,side,who:o.who,nick:o.nick,text,oid:side==='b'?o.id:0,day:G.day,car:o.car||'',ask:o.ask||0,price:o.price,cid:o.cid});while(L.length>80)L.shift()}
+function chatPrune(){const sl=G.sell||[];G.chat=chatS().filter(m=>m.keep||(m.sid?sl.some(l=>l.id===m.sid):(!m.cid||G.cars.some(c=>c.id===m.cid))))}
+const SELLN=['Сергей','Макс','Андрей','Ирина','Олег','Дмитро','Таня','Влад','Рома','Катя','Богдан','Юра','Леся','Артём'];
+function leadMsg(side,l,text,photo){const c=l.car;if(!l.ask)l.ask=askOf(c);chatS().push({id:uid++,side,who:l.who,nick:l.nick,text,sid:l.id,day:G.day,car:title(c),ask:l.ask,price:l.ask,seller:true,pc:photo?c:undefined});while(G.chat.length>80)G.chat.shift()}
+function sellerLeads(){
+  if(!G.sell)G.sell=[];
+  G.sell=G.sell.filter(l=>l.exp>=G.day);
+  if(G.sell.length>=3||Math.random()>.5)return;
+  let c;try{c=genCar()}catch(e){return}
+  if(!c||c.m.vip)return;
+  const who=pick(SELLN),l={id:uid++,who,nick:makeNick(who),car:c,exp:G.day+2};
+  G.sell.push(l);
+  const t=title(c),T=['Здравствуйте! Продаю '+t+', '+c.year+' г., пробег '+kmU(c,c.shownKm)+'. Цена '+money(askOf(c))+'. Фото прикладываю.','Привет! Хочу продать '+t+' ('+c.year+'). Цена '+money(askOf(c))+', пробег '+kmU(c,c.shownKm)+'. Вот фото.','Добрый день. Отдаю '+t+', '+c.year+' год. '+money(askOf(c))+'. Смотрите фото, пишите.'];
+  leadMsg('b',l,pick(T),true);
+  toast('💬 '+l.who+' пишет: продаёт '+t);
+}
+function leadBuy(l){
+  const c=l.car;
+  if(G.cars.length>=cap())return toast('Гараж полон. Продай что-нибудь или расширь.');
+  if(G.cash<askOf(c))return toast('Не хватает денег.');
+  leadMsg('m',l,'Беру. Договорились.');
+  buy(c);
+  if(!G.cars.includes(c))return;
+  leadMsg('b',l,'Отлично, забирайте! Спасибо.');
+  chatS().forEach(m=>{if(m.sid===l.id)m.keep=true});
+  G.sell=G.sell.filter(x=>x!==l);
+}
+function leadDecline(l){
+  leadMsg('m',l,'Спасибо, не надо.');
+  chatS().forEach(m=>{if(m.sid===l.id)m.keep=true});
+  G.sell=G.sell.filter(x=>x!==l);
+}
+function chatSold(o){chatS().forEach(m=>{if(m.cid===o.cid&&m.nick===o.nick)m.keep=true});chatPrune()}
 function chatOffer(o){
   if(chatS().some(m=>m.oid===o.id&&m.side==='b'))return;
   const c=G.cars.find(x=>x.id===o.cid),t=c?title(c):'машину';
@@ -1127,7 +1161,7 @@ function finishSale(c,price,how){
 function dealer(c){const bad=c.docs!=='ok',price=Math.round(trueValue(c)*(bad?rnd(.5,.6):rnd(.74,.82))/10)*10;finishSale(c,price,bad?'Сдан на выкуп со скидкой за документы':'Сдан на выкуп')}
 function listCar(c,price,hon){if(c.moving){toast('Машина в пути.');return}if(c.docs!=='ok'&&c.k.docs){toast('Сначала реши вопрос с документами.');return}c.listed={price,honest:!!hon};addLog(c.m.brand+' '+c.m.name+' выставлена за '+money(price)+'.','a');msg='Объявление опубликовано. Предложения придут завтра.';sfx.click()}
 function unlist(c){c.listed=null;c.ad=null;G.offers=G.offers.filter(o=>o.cid!==c.id);msg='Объявление снято.'}
-function acceptOffer(o){const c=G.cars.find(x=>x.id===o.cid);if(c){chatOffer(o);chatAdd('m',o,'Договорились, продаю за '+money(o.price)+'.');chatAdd('b',o,'Отлично, забираю! Спасибо.');repChange(c,c.listed&&c.listed.honest);finishSale(c,o.price,'Продан '+o.who+'.')}}
+function acceptOffer(o){const c=G.cars.find(x=>x.id===o.cid);if(c){chatOffer(o);chatAdd('m',o,'Договорились, продаю за '+money(o.price)+'.');chatAdd('b',o,'Отлично, забираю! Спасибо.');repChange(c,c.listed&&c.listed.honest);finishSale(c,o.price,'Продан '+o.who+'.');chatSold(o)}}
 function counterOffer(o){
   const c=G.cars.find(x=>x.id===o.cid);if(!c)return;
   const mid=Math.round((o.price+c.listed.price)/2/10)*10;
@@ -1174,7 +1208,7 @@ function nextDay(){
       G.offers.push({id:uid++,cid:c.id,price,who:pick(b.names),bt:b.id,perceived:per,tol:b.tol,exp:G.day+1});chatOffer(G.offers[G.offers.length-1]);
     }
   }
-  G.market=G.market.filter(c=>Math.random()<.6);for(const k in G.cm)G.cm[k]=G.cm[k].filter(()=>Math.random()<.6);G.imp=G.imp.filter(()=>Math.random()<.65);processOrders();dailyExtras();
+  G.market=G.market.filter(c=>Math.random()<.6);for(const k in G.cm)G.cm[k]=G.cm[k].filter(()=>Math.random()<.6);G.imp=G.imp.filter(()=>Math.random()<.65);processOrders();dailyExtras();sellerLeads();
   for(const c of [...G.market,...Object.values(G.cm).flat()])c.ask=Math.max((c.m.type==='boat'||c.m.type==='plane')?2000000:400,Math.round(c.ask*.97/50)*50);
   fillMarket();
   dayEvent();
@@ -2266,12 +2300,13 @@ function startNew(){$('intro').hidden=true;$('final').hidden=true;newGame();tab=
 
 let phView='home',phTo='';
 function phoneRender(){
+  chatPrune();
   const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const nav='<div class="nav"><button data-a="'+(phView==='dlg'?'phchat':phView==='chat'?'phhome':'phclose')+'" type="button">◁</button><button data-a="phclose" type="button">○</button><button data-a="phclose" type="button">☰</button></div>';
   if(phView==='chat'||phView==='dlg'){
     for(const o of G.offers)chatOffer(o);
     const L=chatS(),key=m=>m.nick||m.who;
-    const live=m=>m.side==='b'&&m.oid&&G.offers.some(x=>x.id===m.oid);
+    const live=m=>m.side==='b'&&((m.oid&&G.offers.some(x=>x.id===m.oid))||(m.sid&&(G.sell||[]).some(l=>l.id===m.sid)));
     let h='<div class="ph"><div class="cam"></div><div class="sb"><span>'+hh+'</span><span>5G ▮▮▮ 100%</span></div>';
     if(phView==='chat'){
       const by={};for(const m of L)(by[key(m)]=by[key(m)]||[]).push(m);
@@ -2285,17 +2320,21 @@ function phoneRender(){
       const ms=L.filter(m=>key(m)===phTo),nm=ms[0]?ms[0].who:'';
       const lm=ms[ms.length-1]||{},lo=ms.filter(x=>x.oid&&G.offers.some(o=>o.id===x.oid)).pop(),cur=lo?G.offers.find(o=>o.id===lo.oid):null;
       h+='<div class="ch"><span class="bk" data-a="phchat">‹</span> '+esc(phTo)+'<small>'+esc(nm)+'</small></div>'
-        +(lm.car?'<div class="inf"><div class="ic">🚗</div><div class="it"><b>'+esc(lm.car)+'</b><span>Ты просишь <u>'+(lm.ask?money(lm.ask):'—')+'</u> · '+(cur?'Он предлагает <u class="of">'+money(cur.price)+'</u>':'Последняя цена <u>'+money(lm.price)+'</u>')+'</span></div></div>':'')
+        +(lm.car?'<div class="inf"><div class="ic">🚗</div><div class="it"><b>'+esc(lm.car)+'</b><span>'+(lm.seller?'Продавец просит <u class="of">'+money(lm.ask)+'</u>':'Ты просишь <u>'+(lm.ask?money(lm.ask):'—')+'</u> · '+(cur?'Он предлагает <u class="of">'+money(cur.price)+'</u>':'Последняя цена <u>'+money(lm.price)+'</u>'))+'</span></div></div>':'')
         +'<div class="msgs" id="msgs">';
       for(const m of ms){
-        const o=live(m)?G.offers.find(x=>x.id===m.oid):null,last=o&&ms.filter(x=>x.oid===m.oid&&x.side==='b').pop()===m;
+        const o=m.oid&&live(m)?G.offers.find(x=>x.id===m.oid):null,last=o&&ms.filter(x=>x.oid===m.oid&&x.side==='b').pop()===m;
+        const ld=m.sid&&live(m)?(G.sell||[]).find(l=>l.id===m.sid):null,lastL=ld&&ms.filter(x=>x.sid===m.sid&&x.side==='b').pop()===m;
         h+='<div class="bb '+(m.side==='m'?'me':'bu')+'">'+esc(m.text);
+        if(m.pc)h+='<canvas class="sph" data-m="'+m.id+'" width="300" height="140"></canvas>';
+        if(ld&&lastL)h+='<div class="ba"><button class="g" data-a="slbuy" data-id="'+ld.id+'" type="button">Купить '+money(askOf(ld.car))+'</button><button class="r" data-a="sldec" data-id="'+ld.id+'" type="button">Отказать</button></div>';
         if(o&&last)h+='<div class="ba"><button class="g" data-a="chacc" data-id="'+o.id+'" type="button">Продать '+money(o.price)+'</button><button data-a="chcnt" data-id="'+o.id+'" type="button">Торг</button><button class="r" data-a="chdec" data-id="'+o.id+'" type="button">Отказать</button></div>';
         h+='</div>';
       }
       h+='</div>';
     }
     $('phone').innerHTML=h+nav+'</div>';
+    $('phone').querySelectorAll('canvas.sph').forEach(cv=>{const m=chatS().find(x=>x.id===+cv.dataset.m);if(!m||!m.pc)return;try{const x=cv.getContext('2d');x.drawImage(garCarImg(m.pc,'s'),0,0,cv.width,cv.height)}catch(e){}});
     const mg=$('msgs');if(mg)mg.scrollTop=mg.scrollHeight;
     return;
   }
@@ -2305,7 +2344,7 @@ function phoneRender(){
    +'<div class="clk">'+hh+'</div><div class="dt">День '+G.day+' · Перекуп</div>'
    +'<div class="wd">Наличные<b>'+money(G.cash)+'</b>Капитал '+money(netWorth())+'</div>'
    +'<div class="ap">'
-   +ap('phchat','linear-gradient(135deg,#27d17f,#0f9d58)','💬','Чат',G.offers.length||'')
+   +ap('phchat','linear-gradient(135deg,#27d17f,#0f9d58)','💬','Чат',(G.offers.length+(G.sell||[]).length)||'')
    +ap('phsoc','linear-gradient(135deg,#7a5cff,#22d3ee)','👥','Друзья')
    +ap('phsoc','linear-gradient(135deg,#ff8a4c,#ff4d6d)','👤','Аккаунт')
    +ap('phmute','linear-gradient(135deg,#3a8dff,#2250ff)',muted?'🔇':'🔊','Звук')
@@ -2350,6 +2389,8 @@ document.addEventListener('click',e=>{
     case 'phdlg':phTo=t.dataset.nick;phView='dlg';phoneRender();break;
     case 'chacc':{const o=G.offers.find(x=>x.id===id);if(o){acceptOffer(o);render()}phoneRender();break}
     case 'chcnt':{const o=G.offers.find(x=>x.id===id);if(o)counterOffer(o);phoneRender();break}
+    case 'slbuy':{const l=(G.sell||[]).find(x=>x.id===id);if(l){leadBuy(l);render()}phoneRender();break}
+    case 'sldec':{const l=(G.sell||[]).find(x=>x.id===id);if(l)leadDecline(l);phoneRender();break}
     case 'chdec':{const o=G.offers.find(x=>x.id===id);if(o)declineOffer(o);phoneRender();break}
     case 'phsoc':phoneClose();NET.open=true;socRender(true);break;
     case 'phmute':setMute(!muted);render();phoneRender();break;
@@ -2405,7 +2446,7 @@ function socialNet(){
   }
   return s;
 }
-function socBtn(){return '<button class="snd" data-a="soc" type="button">'+(NET.prof?esc(NET.prof.nick):G.acc?esc(G.acc.n):'Аккаунт')+(NET.pend?' · '+NET.pend:'')+'</button>'+'<button class="snd" data-a="phone" type="button">📱 Телефон'+(G.offers.length?' · '+G.offers.length:'')+'</button>'}
+function socBtn(){return '<button class="snd" data-a="soc" type="button">'+(NET.prof?esc(NET.prof.nick):G.acc?esc(G.acc.n):'Аккаунт')+(NET.pend?' · '+NET.pend:'')+'</button>'+'<button class="snd" data-a="phone" type="button">📱 Телефон'+((G.offers.length+(G.sell||[]).length)?' · '+(G.offers.length+(G.sell||[]).length):'')+'</button>'}
 function netMark(path,patch){try{NET.db.doc(path).update(patch).catch(()=>{})}catch(e){}}
 function saveDone(){try{localStorage.setItem('perekupNetDone:'+NET.uid,JSON.stringify(NETDONE))}catch(e){}}
 
