@@ -177,9 +177,24 @@ input[type=checkbox]{accent-color:var(--ac1);width:20px;height:20px;flex:0 0 aut
 .frow{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;display:grid;gap:10px}
 .frow .art{width:100%;height:auto;aspect-ratio:2/1;border-radius:14px}
 .r3{display:grid;grid-template-columns:1fr .7fr auto;gap:8px}
-#inst{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;background:#1b2347;border:1px solid #3b4a9a;box-shadow:0 8px 28px #000a,0 0 22px #4d8dff33;color:#eef;font-family:inherit}
-#inst[hidden]{display:none}#inst img{width:44px;height:44px;border-radius:11px}#inst .t{flex:1;font-size:13px;line-height:1.25}#inst .t b{display:block;font-size:15px}
-#inst .ib{border:0;border-radius:14px;padding:10px 14px;background:#1fd37a;color:#04210f;font-weight:800;font-size:14px;font-family:inherit}#inst .ix{border:0;background:none;color:#8890b8;font-size:20px;padding:4px 6px}
+#deal{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+#deal[hidden]{display:none}
+#deal .dp{width:100%;max-width:520px;background:linear-gradient(#1a1e47,#0d1030);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #000a}
+#deal .dh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin-bottom:12px;color:#fff}#deal .dh small{display:block;font-weight:600;color:#9fe6ff;font-size:12px}
+#deal .dm{display:flex;flex-direction:column;gap:9px;min-height:150px}
+#deal .b{max-width:78%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.25;color:#fff;opacity:0;transform:translateY(12px);transition:all .3s}#deal .b.on{opacity:1;transform:none}
+#deal .b.me{align-self:flex-end;background:linear-gradient(135deg,#6a5cff,#22d1ee);border-bottom-right-radius:5px}
+#deal .b.he{align-self:flex-start;background:#2a2f5a;border-bottom-left-radius:5px}
+#deal .dw{display:flex;gap:8px;margin-top:12px}#deal .dw input{flex:1;min-width:0;background:#0a0d26;border:1px solid #ffffff22;border-radius:14px;color:#fff;padding:12px 14px;font-size:16px;font-family:inherit}#deal .dw button{width:52px;flex:none}
+#deal .dc{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#deal .dc span{font-size:12.5px;padding:7px 11px;border-radius:99px;background:#ffffff14;color:#9fe6ff;font-weight:600}
+#deal .dm{max-height:34vh;overflow:auto}
+#deal .bt{display:flex;gap:10px;margin-top:14px}#deal .bt button{flex:1}
+#inst{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0009;padding:24px}
+#inst[hidden]{display:none}
+#inst .dl{width:100%;max-width:340px;background:#fdecea;color:#201a19;border-radius:6px;padding:22px 22px 14px;box-shadow:0 10px 40px #000a;font-family:Roboto,system-ui,sans-serif}
+#inst .hd{display:flex;align-items:center;gap:14px;margin-bottom:22px}#inst .hd img{width:52px;height:52px;border-radius:13px}#inst .hd b{font-size:24px;font-weight:500}
+#inst .q{font-size:18px;margin-bottom:34px}
+#inst .bt{display:flex;justify-content:flex-end;gap:26px}#inst .bt button{border:0;background:none;color:#8c4a4a;font-size:17px;font-weight:500;padding:8px 6px;font-family:inherit}
 #phone{position:fixed;inset:0;z-index:99998;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}
 #phone[hidden]{display:none}
 .ph{width:min(300px,86vw);height:min(600px,86vh);border-radius:38px;background:#0b0d14;border:3px solid #2b2f44;box-shadow:0 0 0 5px #05060b,0 24px 60px #000c,0 0 40px #4d8dff22;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:12px 14px 14px}
@@ -236,7 +251,8 @@ input[type=checkbox]{accent-color:var(--ac1);width:20px;height:20px;flex:0 0 aut
  </ul>
  <button class="big" id="startBtn" type="button">На базар</button>
 </div></div>
-<div id="inst" hidden><img src="icon-192.png" alt=""><div class="t"><b>Перекуп</b>Установить игру на телефон</div><button class="ib" id="instGo" type="button">Установить</button><button class="ix" id="instX" type="button" aria-label="Закрыть">✕</button></div>
+<div id="deal" hidden></div>
+<div id="inst" hidden><div class="dl"><div class="hd"><img src="icon-192.png" alt=""><b>Перекуп</b></div><div class="q">Скачать игру?</div><div class="bt"><button id="instX" type="button">Отмена</button><button id="instGo" type="button">Скачать</button></div></div></div>
 <div id="phone" hidden></div>
 <div id="final" class="ov" hidden></div>
 <script>
@@ -1104,15 +1120,16 @@ function diag(c){
   msg=t;sfx.click();
 }
 function haggle(c,pct){
-  return toast('Торг отключён: цена фиксированная.');
   if(G.energy<1)return toast('Нет действий. Заверши день.');
   spend(1);
-  const offer=Math.round(c.ask*(1-pct)/10)*10,fl=c.ask*c.floor;
-  if(offer>=fl){c.ask=offer;msg=c.seller.split(' · ')[0]+': «Ладно, забирай за '+money(offer)+'».';sfx.click()}
-  else if(offer>=fl*.96&&Math.random()<.6){c.ask=Math.round(fl/10)*10;msg=c.seller.split(' · ')[0]+': «Ниже нельзя. Отдам за '+money(c.ask)+'».'}
-  else{c.patience--;msg=c.patience>0?c.seller.split(' · ')[0]+': «Это несерьёзно. Предложи нормальную цену».':c.seller.split(' · ')[0]+': «Мне надоел торг. Ищи другое».';
-    if(c.patience<=0){dropFromMarkets(c);addLog(c.m.brand+' '+c.m.name+': продавец ушёл после торга.','r');closeSheet();toast('Продавец ушёл');sfx.door()}
-    sfx.bad()}
+  const nm=c.seller.split(' · ')[0];
+  if(Math.random()<.75){
+    const cut=pct,old=askOf(c);
+    c.ask=Math.round(c.ask*(1-cut)/10)*10;
+    msg=nm+': «Ладно, уступлю. Было '+money(old)+', отдам за '+money(askOf(c))+'».';sfx.click();
+  }else{
+    dropFromMarkets(c);addLog(c.m.brand+' '+c.m.name+': продавец ушёл после торга.','r');closeSheet();toast('Продавец ушёл');sfx.door();
+  }
 }
 function buy(c){
   if(G.cars.length>=cap())return toast('Гараж полон. Продай что-нибудь или расширь.');
@@ -1121,6 +1138,80 @@ function buy(c){
   G.cash-=ap;c.bought=ap;c.ask=ap;dropFromMarkets(c);G.cars.push(c);
   addLog('Куплен '+c.m.brand+' '+c.m.name+' за '+money(ap)+'.','a');sfx.buy();stamp('Куплено','var(--amber)');closeSheet();toast('Куплено: '+c.m.brand+' '+c.m.name);
 }
+
+let dealCar=null;
+function dealAdd(cls,t){const box=$('dealm');if(!box)return;const d=document.createElement('div');d.className='b '+cls;d.textContent=t;box.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));box.scrollTop=box.scrollHeight}
+function dealBtn(){const c=dealCar,bb=$('dealgo');if(c&&bb)bb.textContent='Оформить за '+money(askOf(c));const h=$('dealh');if(h&&c)h.textContent=c.m.brand+' '+c.m.name+' · '+money(askOf(c))}
+function dealChat(c){
+  if(G.cars.length>=cap())return toast('Гараж полон. Продай что-нибудь или расширь.');
+  if(G.cash<askOf(c))return toast('Не хватает денег.');
+  const nm=c.seller.split(' · ')[0],el=$('deal');
+  dealCar=c;el.hidden=false;
+  el.innerHTML='<div class="dp"><div class="dh"><span style="font-size:26px">💬</span><div>'+nm+'<small id="dealh"></small></div></div><div class="dm" id="dealm"></div><div class="dw"><input id="dealin" type="text" maxlength="120" placeholder="Напиши продавцу…" autocomplete="off"><button class="btn pri" data-a="dealsend" data-id="'+c.id+'">➤</button></div><div class="dc"><span data-a="dealchip" data-t="Отдадите дешевле?">Скинете цену?</span><span data-a="dealchip" data-t="Скиньте 10%">-10%</span><span data-a="dealchip" data-t="Есть проблемы с машиной?">Есть проблемы?</span><span data-a="dealchip" data-t="Какие документы?">Документы?</span></div><div class="bt"><button class="btn" data-a="dealno" data-id="'+c.id+'">Передумал</button><button class="btn pri" id="dealgo" data-a="dealgo" data-id="'+c.id+'"></button></div></div>';
+  dealBtn();
+  setTimeout(()=>dealAdd('he','Здравствуйте! Слушаю вас.'),300);
+}
+function dealSend(txt){
+  const c=dealCar;if(!c||!txt.trim())return;
+  const raw=txt.trim(),t=raw.toLowerCase().replace(/ё/g,'е'),pk=a=>a[Math.floor(Math.random()*a.length)],ask=askOf(c);
+  dealAdd('me',raw);
+  const out=[],say=m=>out.push(m);
+  const fire=(arr)=>{arr.forEach((m,i)=>setTimeout(()=>dealAdd('he',m),600+i*900))};
+  const T=re=>re.test(t);
+  c.dealCuts=c.dealCuts||0;
+  const pm=t.match(/(\d{1,2})\s*(%|процент)/),pr=t.replace(/(\d)[\s.,](?=\d{3})/g,'$1').match(/(\d{3,8})/);
+  const tgt=pr&&!pm?+pr[1]:0;
+  const wantsDisc=T(/торг|скин|уступ|дешев|скидк|сброс|подешев|снизь|сбав|уступит|подвинь|меньше|последн|цену|цена|дорого|дороговат|отдадит|отдашь|за\s*\d/)||pm||(tgt&&tgt<ask*1.0);
+  const hello=T(/привет|здравств|добр(ый|ое|ого)|алло|хай|здорово|салют|хело|hello|\bhi\b/);
+  if(hello)say(pk(['Здравствуйте!','Добрый день! Машина ещё продаётся.','Привет! Слушаю.']));
+  // вопросы о машине
+  if(T(/документ|птс|техпаспорт|свидетельств|залог|арест|растамож|юридич|чист(ая|ые|о)/))say(c.docs==='ok'?pk(['Документы в полном порядке, всё чисто.','С документами всё нормально, можете проверить.']):pk(['Документы есть, там небольшая заморочка, но решаемая.','Документы нормальные, приезжайте — покажу всё на месте.']));
+  if(T(/пробег|скрут|километр|одометр|\bкм\b/))say(c.roll?pk(['Пробег родной, '+kmU(c,c.shownKm)+'. Зуб даю.','Ну на табло '+kmU(c,c.shownKm)+', чего его проверять.']):pk(['Пробег '+kmU(c,c.shownKm)+', родной.','По табло '+kmU(c,c.shownKm)+', я сам не крутил.']));
+  if(T(/бит|дтп|крашен|краск|авари|ржав|кузов|вмятин|царапин|шпатл/))say(c.acc?pk(['Ну... была небольшая царапина, но это ерунда. Лучше приезжайте и сами посмотрите.','Не бита. Ну, почти. Мелочь, не страшная.']):pk(['Не бита, не крашена, всё родное.','Кузов в порядке, можете проверить толщиномером.']));
+  if(T(/двигат|мотор|коробк|кпп|электрик|электрон|подвеск|тормоз|салон|неисправ|состоян|проблем|недостат|минус|поломк|косяк|слаб/))say(pk(['Всё работает как часы, езжу каждый день.','Проблем нет. Но лучше сделайте диагностику, мне скрывать нечего.','Ездит нормально. По мелочам, но ничего серьёзного.']));
+  if(T(/диагност|проверить|осмотр|посмотр|показат|смотреть/))say('Конечно, приезжайте, проверяйте. Скрывать нечего.');
+  if(T(/год|выпуск|какая это|модель|какой это/))say('Машина '+c.year+' года, '+c.m.brand+' '+c.m.name+'.');
+  if(T(/владел|хозяев|рук\b|рук[аи]\b/))say(pk(['Я один хозяин.','Второй владелец, предыдущий был аккуратный.']));
+  if(T(/причин|почему продае|зачем продае|срочно|что так|ради чего/))say(c.urgent?'Срочно нужны деньги, уезжаю. Поэтому и цена такая.':pk(['Пересаживаюсь на другую, поэтому продаю.','Просто не нужна больше, вот и продаю.']));
+  if(T(/где|адрес|город|встреч|приех|забрат/))say('Город '+(c.seller.split(' · ')[1]||'в объявлении')+'. Приезжайте, покажу и ключи отдам.');
+  if(T(/обмен|рассрочк|кредит|частями|в долг|предоплат|залог/))say('Нет, только наличные и сразу. Без обмена и рассрочек.');
+  if(T(/фото|видео|ещё фото|покажи/))say('Все фото в объявлении. Остальное покажу при встрече.');
+  if(T(/резин|колес|диски|шины/))say('Резина нормальная, ещё ездить и ездить.');
+  if(T(/расход|топлив|бенз|дизел|литр/))say('Расход нормальный, ничего особенного.');
+  if(T(/ключ|комплект/))say('Два ключа, всё есть.');
+  if(T(/сколько|цена|цену|стоит|стоимост/)&&!wantsDisc)say('Прошу '+money(ask)+'. Цена честная.');
+  if(T(/спасиб|благодар|выручил|отлично|круто|супер/))say(pk(['Пожалуйста!','Рад помочь. Берёте?']));
+  if(T(/пока|до свидан|подумаю|потом|не надо|не нужна|отмен|не интересно/))say(pk(['Ладно, думайте. Если что — пишите.','Как скажете. Если надумаете — я на связи.']));
+  // торг
+  let leave=false;
+  if(wantsDisc){
+    let pct=pm?+pm[1]/100:(tgt&&tgt<ask?(ask-tgt)/ask:.08);
+    if(tgt&&tgt>=ask&&!pm)say('Так вы предлагаете больше, чем я прошу :)');
+    else if(pct>.2)say(pk(['Так много не уступлю. Максимум до 20%.','Это слишком. Давайте меньше.']));
+    else if(c.dealCuts>=2)say(pk(['Всё, дальше не уступлю. И так уже скинул.','Я уже два раза уступал. Цена окончательная.']));
+    else if(G.energy<1){say('Давайте завтра, сегодня уже поздно.');toast('Нет действий. Заверши день.')}
+    else{
+      if(pct<.03)pct=.05;
+      spend(1);
+      if(Math.random()<(c.urgent?.88:.75)){
+        const old=ask;c.ask=Math.round(c.ask*(1-pct)/10)*10;c.dealCuts++;dealBtn();
+        say(pk(['Ладно, уступлю. ','Эх, ладно, для вас. '])+'Было '+money(old)+', отдам за '+money(askOf(c))+'.');
+      }else{
+        say(pk(['Нет, торга не будет. Я передумал продавать.','Знаете, мне уже другой звонит. Всего хорошего.']));leave=true;
+      }
+    }
+    render();
+  }
+  if(T(/беру|покупаю|оформ|забираю|договорил|по рукам|согласен/)&&!wantsDisc)say(pk(['Отлично! Жмите «Оформить».','Договорились! Жмите «Оформить» ниже.']));
+  if(!out.length){
+    if(T(/\?/)||T(/^(а |и |чем|как|почему|что|кто|есть)/))say(pk(['Честно, не совсем понял вопрос. Спросите про цену, пробег, документы или состояние.','Что именно вас интересует: цена, документы, состояние?']));
+    else say(pk(['Хм. Давайте по делу: берёте или торгуемся?','Не понял. Могу рассказать про машину или скинуть цену, если попросите.','Напишите, что интересует: цена, документы, пробег...']));
+  }
+  fire(out.slice(0,3));
+  if(leave)setTimeout(()=>{dealClose();dropFromMarkets(c);addLog(c.m.brand+' '+c.m.name+': продавец ушёл после торга.','r');closeSheet();toast('Продавец ушёл');sfx.door()},600+out.length*900+900);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='dealin'){e.preventDefault();const v=e.target.value;e.target.value='';dealSend(v)}});
+function dealClose(){const el=$('deal');el.hidden=true;el.innerHTML=''}
 function repair(c,part){
   const cost=repairCost(c,part);
   if(c.cond[part]>=92)return toast('Тут и так всё хорошо.');
@@ -2251,6 +2342,7 @@ function sheetHtml(c){
   h+='<h2 style="margin-top:14px">Состояние</h2>'+partsHtml(c,own);
   if(!own){
     h+='<div class="acts"><button class="btn" data-a="look" data-id="'+c.id+'">Осмотреть<small>1 действие · кузов, салон</small></button><button class="btn" data-a="diag" data-id="'+c.id+'">Диагностика<small>$80 · 1 действие</small></button><button class="btn full" data-a="docs" data-id="'+c.id+'"'+(c.k.docs?' disabled':'')+'>Проверить документы<small>$40 · 1 действие</small></button></div>';
+    h+='<h2 style="margin-top:14px">Торг</h2><div class="r3" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+[5,10,15,20].map(p=>'<button class="btn" data-a="haggle" data-id="'+c.id+'" data-pct="'+p+'">-'+p+'%<small>1 действие</small></button>').join('')+'</div><div class="say" style="font-size:12px">75% — продавец уступит, 25% — обидится и уедет.</div>';
     h+='<button class="btn pri full" style="width:100%" data-a="buy" data-id="'+c.id+'">Купить за '+money(askOf(c))+'</button>';
   }else{
     h+='<div class="acts"><button class="btn" data-a="diag" data-id="'+c.id+'">Диагностика<small>$80 · узнать всё</small></button><button class="btn" data-a="wash" data-id="'+c.id+'"'+(c.clean?' disabled':'')+'>Мойка<small>$50 · +3% к цене</small></button></div>';
@@ -2369,7 +2461,11 @@ document.addEventListener('click',e=>{
     case 'look':if(c){look(c);render()}break;
     case 'diag':if(c){diag(c);render()}break;
     case 'haggle':if(c){haggle(c,+t.dataset.pct/100);if(!findCar(c.id))break;render()}break;
-    case 'buy':if(c){buy(c);render()}break;
+    case 'buy':if(c)dealChat(c);break;
+    case 'dealgo':dealClose();if(c){buy(c);render()}break;
+    case 'dealno':dealClose();break;
+    case 'dealsend':{const i=$('dealin');if(i){const v=i.value;i.value='';dealSend(v)}break}
+    case 'dealchip':dealSend(t.dataset.t);break;
     case 'repair':if(c){repair(c,t.dataset.part);render()}break;
     case 'wash':if(c){wash(c);render()}break;
     case 'list':if(c){listCar(c,+$('pr').value,$('hon')&&$('hon').checked);render()}break;
@@ -3534,14 +3630,16 @@ netInit();
 
 (function(){var ev=null,b=document.getElementById('inst');if(!b)return;
  var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone}catch(e){}
- var hid=false;try{hid=localStorage.getItem('perekupInstX')==='1'}catch(e){}
+ var hid=false;
  if(sa)return;
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;window.perekupInst=e;if(!hid)b.hidden=false});
  window.addEventListener('appinstalled',function(){b.hidden=true;ev=null});
  document.getElementById('instGo').onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;window.perekupInst=null;b.hidden=true}).catch(function(){})};
- document.getElementById('instX').onclick=function(){b.hidden=true;try{localStorage.setItem('perekupInstX','1')}catch(e){}};
+ document.getElementById('instX').onclick=function(){b.hidden=true};
 })();
 </script>
+
+
 
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>
