@@ -999,12 +999,12 @@ function limTick(){
   const now=Date.now();let m=G.market.find(x=>x.mega),changed=false;
   if(m&&!m.limAt)m.limAt=now+600000;
   if(m&&m.limAt<=now){
-    G.market=G.market.filter(x=>x!==m);G.limNext=now+ri(2,6)*60000;changed=true;
+    G.market=G.market.filter(x=>x!==m);changed=true;
     const sh=$('sheet');if(sh&&!sh.hidden&&sheet===m.id)closeSheet();
     const dl=$('deal');if(dl&&!dl.hidden&&dealCar&&dealCar.id===m.id)dealClose();
     toast('💎 Лимитка пропала: время вышло');
   }else if(!m&&(G.limNext||0)<=now){
-    G.market.push(genMega());changed=true;toast('💎 На рынке появилась лимитка!');
+    G.market.push(genMega());G.limNext=now+864e5;changed=true;toast('💎 На рынке появилась лимитка!');
   }
   if(changed){const sh=$('sheet'),dl=$('deal');if(tab==='market'&&sh&&sh.hidden&&dl&&dl.hidden)render()}
   document.querySelectorAll('.limcd').forEach(e=>{e.textContent='💎 Лимитка · '+limFmt(+e.dataset.at)});
