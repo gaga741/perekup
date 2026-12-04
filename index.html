@@ -137,7 +137,7 @@ button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 .artw{position:relative}
 .bds{position:absolute;top:10px;left:10px;display:flex;gap:6px}
 .bd{font:800 10px var(--disp);letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(8,12,26,.8);backdrop-filter:blur(6px)}
-.bd.u{background:var(--red);color:#fff}.bd.n{background:var(--ac2);color:#04222a}
+.bd.l{background:linear-gradient(135deg,#ffb020,#ff5c8a);color:#1a0a10}.bd.u{background:var(--red);color:#fff}.bd.n{background:var(--ac2);color:#04222a}
 .fils{display:flex;gap:7px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .fils::-webkit-scrollbar{display:none}
 .fil{flex:0 0 auto;border:1px solid var(--line);background:var(--p1);color:var(--mut);border-radius:99px;padding:8px 15px;font:700 13px var(--body);transition:background .2s,color .2s}
@@ -977,6 +977,39 @@ const VIPMOD=[['Porsche','917','coupe',1970,1970,14000000,1970,.5],['Bugatti','L
 ['Tesla','Roadster Founders Edition','coupe',2025,2025,15000000,2025,.7],['Tesla','Летающая Tesla Skyline','super',2026,2026,48000000,2026,.6],['Tesla','Roadster SpaceX Rocket','super',2026,2026,72000000,2026,.55],
 ['Rolls-Royce','Sweptail','coupe',2017,2017,24000000,2017,.7],['McLaren','F1 GTR Longtail','super',1997,1997,22000000,1997,.5],['Pagani','Zonda HP Barchetta','super',2017,2017,20000000,2017,.6],
 ['Ferrari','330 P4','super',1967,1967,52000000,1967,.45],['Mercedes','Maybach Exelero','coupe',2005,2005,17000000,2005,.6],['Duesenberg','SJ Mormon Meteor','coupe',1935,1935,32000000,1935,.4],['Bugatti','Royale','coupe',1931,1931,78000000,1931,.4]];
+const BMWMEGA=['BMW','M8 Underglow Edition','coupe',2026,2026,150000000,2026,.7];
+const MEGAMOD=[['Mercedes','300 SLR Uhlenhaut Coupe','coupe',1955,1955,143000000,1955,.5],['Bugatti','Centodieci Unique','coupe',2022,2022,180000000,2022,.7],['Ferrari','250 GTO Prototype','super',1962,1962,250000000,1962,.5],['Lamborghini','Aventador Gold Edition','super',2026,2026,400000000,2026,.7],['Aston Martin','Valkyrie Diamond','super',2026,2026,750000000,2026,.7],['Rolls-Royce','Sweptail Royal One','coupe',2026,2026,100000000,2026,.7],['Tesla','Летающий Roadster Cosmos','super',2026,2026,50e10,2026,.6],['Pagani','Utopia Eternal','super',2026,2026,1e12,2026,.7]];
+function genMega(){
+  const bm=!G.limSeen||Math.random()<.5;G.limSeen=1;
+  FORCEPOOL=bm?[BMWMEGA]:MEGAMOD;let c;try{c=genCar()}finally{FORCEPOOL=null}
+  if(c.m.name==='M8 Underglow Edition'){c.glow=true;c.color='#0b0d12'}
+  c.docs='ok';c.acc=false;c.roll=false;c.km=c.shownKm=ri(1,9)*1000;
+  for(const p of PARTS)c.cond[p[0]]=ri(70,95);
+  c.m.vip=true;c.mega=true;
+  const unit=c.m.val>=5e11?1e10:1e8;
+  c.ask=Math.round(c.m.val*rnd(.92,1)/unit)*unit;
+  c.seller='Коллекционер · Киев';c.city='kyiv';c.urgent=false;c.floor=rnd(.95,.99);c.patience=3;c.born=G.day;
+  c.desc='Эксклюзив: существует в единственном экземпляре. Предложение ограничено по времени.';
+  c.lim=1e9;c.limAt=Date.now()+ri(10,25)*60000;
+  return c;
+}
+function limFmt(at){const t=Math.max(0,Math.round((at-Date.now())/1000)),m=Math.floor(t/60),s=t%60;return m+':'+String(s).padStart(2,'0')}
+function limTick(){
+  if(!G||!G.market||$('intro')&&!$('intro').hidden)return;
+  const now=Date.now();let m=G.market.find(x=>x.mega),changed=false;
+  if(m&&!m.limAt)m.limAt=now+600000;
+  if(m&&m.limAt<=now){
+    G.market=G.market.filter(x=>x!==m);G.limNext=now+ri(2,6)*60000;changed=true;
+    const sh=$('sheet');if(sh&&!sh.hidden&&sheet===m.id)closeSheet();
+    const dl=$('deal');if(dl&&!dl.hidden&&dealCar&&dealCar.id===m.id)dealClose();
+    toast('💎 Лимитка пропала: время вышло');
+  }else if(!m&&(G.limNext||0)<=now){
+    G.market.push(genMega());changed=true;toast('💎 На рынке появилась лимитка!');
+  }
+  if(changed){const sh=$('sheet'),dl=$('deal');if(tab==='market'&&sh&&sh.hidden&&dl&&dl.hidden)render()}
+  document.querySelectorAll('.limcd').forEach(e=>{e.textContent='💎 Лимитка · '+limFmt(+e.dataset.at)});
+}
+setInterval(limTick,1000);
 function genVip(){
   FORCEPOOL=VIPMOD;let c;try{c=genCar()}finally{FORCEPOOL=null}
   c.docs='ok';c.acc=false;c.roll=false;c.km=c.shownKm=(c.year>=2015?ri(1,25):ri(8,80))*1000;
@@ -991,6 +1024,7 @@ function genVip(){
 function fillVip(){if(!G.vipm)G.vipm=[];if(G.vipm.length>=6&&Math.random()<.25)G.vipm.shift();while(G.vipm.length<6)G.vipm.push(genVip())}
 function fillMarket(){
   fillVip();
+  
   while(G.market.length<MARKET_SIZE)G.market.push(genCar());
   for(const k of CITY_IDS){if(k==='kyiv'||!G.br[k])continue;const list=G.cm[k]||(G.cm[k]=[]);while(list.length<MARKET_SIZE-4)list.push(genCar(k))}
   fillImport();
@@ -1135,7 +1169,7 @@ function buy(c){
   if(G.cars.length>=cap())return toast('Гараж полон. Продай что-нибудь или расширь.');
   const ap=askOf(c);
   if(G.cash<ap)return toast('Не хватает денег.');
-  G.cash-=ap;c.bought=ap;c.ask=ap;dropFromMarkets(c);G.cars.push(c);
+  G.cash-=ap;c.bought=ap;c.ask=ap;dropFromMarkets(c);G.cars.push(c);delete c.lim;
   addLog('Куплен '+c.m.brand+' '+c.m.name+' за '+money(ap)+'.','a');sfx.buy();stamp('Куплено','var(--amber)');closeSheet();toast('Куплено: '+c.m.brand+' '+c.m.name);
 }
 
@@ -1252,7 +1286,14 @@ function finishSale(c,price,how){
 function dealer(c){const bad=c.docs!=='ok',price=Math.round(trueValue(c)*(bad?rnd(.5,.6):rnd(.74,.82))/10)*10;finishSale(c,price,bad?'Сдан на выкуп со скидкой за документы':'Сдан на выкуп')}
 function listCar(c,price,hon){if(c.moving){toast('Машина в пути.');return}if(c.docs!=='ok'&&c.k.docs){toast('Сначала реши вопрос с документами.');return}c.listed={price,honest:!!hon};addLog(c.m.brand+' '+c.m.name+' выставлена за '+money(price)+'.','a');msg='Объявление опубликовано. Предложения придут завтра.';sfx.click()}
 function unlist(c){c.listed=null;c.ad=null;G.offers=G.offers.filter(o=>o.cid!==c.id);msg='Объявление снято.'}
-function acceptOffer(o){const c=G.cars.find(x=>x.id===o.cid);if(c){chatOffer(o);chatAdd('m',o,'Договорились, продаю за '+money(o.price)+'.');chatAdd('b',o,'Отлично, забираю! Спасибо.');repChange(c,c.listed&&c.listed.honest);finishSale(c,o.price,'Продан '+o.who+'.');chatSold(o)}}
+function regSale(o,c){
+  G.reg=G.reg||{};const bad=defects(c)>0&&!(c.listed&&c.listed.honest);
+  if(bad){if(G.reg[o.who]){delete G.reg[o.who];addLog('😠 «'+o.who+'» нашёл скрытые дефекты и больше не будет твоим постоянным клиентом.','r')}return}
+  const r=G.reg[o.who]=G.reg[o.who]||{n:0};r.n++;
+  if(r.n===1)addLog('🤝 «'+o.who+'» доволен сделкой и может вернуться за новой машиной.','g');
+  else addLog('🤝 Постоянный клиент «'+o.who+'»: покупок '+r.n+', платит до +'+Math.min(12,r.n*3)+'%.','g');
+}
+function acceptOffer(o){const c=G.cars.find(x=>x.id===o.cid);if(c){regSale(o,c);chatOffer(o);chatAdd('m',o,'Договорились, продаю за '+money(o.price)+'.');chatAdd('b',o,'Отлично, забираю! Спасибо.');repChange(c,c.listed&&c.listed.honest);finishSale(c,o.price,'Продан '+o.who+'.');chatSold(o)}}
 function counterOffer(o){
   const c=G.cars.find(x=>x.id===o.cid);if(!c)return;
   const mid=Math.round((o.price+c.listed.price)/2/10)*10;
@@ -1292,16 +1333,17 @@ function nextDay(){
     const V=trueValue(c);
     const repP=1+(repEff()-50)/50*.06,hd=c.listed.honest&&defects(c)>0,boost=SALON[G.salon].sell*(.75+repEff()/200)*(hd?.9:1)*(1+Math.min(.5,G.tt.f/20000))*(1+(c.hype||0))*(1+Math.min(.2,G.coll.reduce((s,x)=>s+trueValue(x),0)/800000))*(c.ad?c.ad.mu:1);
     for(let n=0;n<SALON[G.salon].draws+(G.rep>=75?1:0)+(c.ad&&c.ad.vip?1:0);n++){
-      const b=pickBuyer(cityOf(c)),w=b.want(c,c.listed.price),per=V*b.mult(c)*rnd(.95,1.04)*repP*(hd?.96:1)*(1+SALON[G.salon].vit)*(1+(c.hype||0)*.08)*cityF(c);
+      const b=pickBuyer(cityOf(c)),w=b.want(c,c.listed.price),rgN=Object.keys(G.reg||{}),isReg=rgN.length>0&&Math.random()<.3,rgWho=isReg?pick(rgN):null,rgB=isReg?Math.min(.12,G.reg[rgWho].n*.03):0,per=V*(1+rgB)*b.mult(c)*rnd(.95,1.04)*repP*(hd?.96:1)*(1+SALON[G.salon].vit)*rbMul()*(1+(c.hype||0)*.08)*cityF(c);
       if(!w||Math.random()>interp(c.listed.price/per)*w*boost)continue;
       if(G.offers.some(o=>o.cid===c.id&&o.bt===b.id))continue;
       const price=per>=c.listed.price?c.listed.price:Math.round(per*.97/10)*10;
-      G.offers.push({id:uid++,cid:c.id,price,who:pick(b.names),bt:b.id,perceived:per,tol:b.tol,exp:G.day+1});chatOffer(G.offers[G.offers.length-1]);
+      G.offers.push({id:uid++,cid:c.id,price,who:rgWho||pick(b.names),reg:isReg,bt:b.id,perceived:per,tol:b.tol,exp:G.day+1});chatOffer(G.offers[G.offers.length-1]);
     }
   }
-  G.market=G.market.filter(c=>Math.random()<.6);for(const k in G.cm)G.cm[k]=G.cm[k].filter(()=>Math.random()<.6);G.imp=G.imp.filter(()=>Math.random()<.65);processOrders();dailyExtras();sellerLeads();
+  G.market=G.market.filter(c=>c.mega?(c.limAt||0)>Date.now():c.lim?c.lim>=G.day:Math.random()<.6);for(const k in G.cm)G.cm[k]=G.cm[k].filter(()=>Math.random()<.6);G.imp=G.imp.filter(()=>Math.random()<.65);processOrders();dailyExtras();sellerLeads();
   for(const c of [...G.market,...Object.values(G.cm).flat()])c.ask=Math.max((c.m.type==='boat'||c.m.type==='plane')?2000000:400,Math.round(c.ask*.97/50)*50);
   fillMarket();
+  partnerScout();
   dayEvent();
   const nw=netWorth();
   if(nw>=G.goal){const g=G.goal;G.goal=Math.round(g*1.6/1000)*1000;addLog('Капитал '+money(g)+'! Следующая цель: '+money(G.goal)+'.','g');setTimeout(()=>{toast('Цель достигнута: '+money(g));sfx.win()},300)}
@@ -1326,6 +1368,15 @@ const SH={
  sedan:{cab:[[104,72],[116,53],[140,45],[190,45],[214,60],[228,72]],pre:[[22,104],[22,82],[34,76]],post:[[262,76],[290,82],[300,94],[300,104]],r:20,pil:160},
  hatch:{cab:[[60,72],[70,56],[100,46],[176,45],[208,52],[232,72]],pre:[[34,104],[34,78]],post:[[264,77],[290,84],[300,95],[300,104]],r:20,pil:140},
  wagon:{cab:[[32,72],[36,52],[52,45],[190,45],[214,56],[230,72]],pre:[[24,104],[24,74]],post:[[264,77],[290,84],[300,95],[300,104]],r:20,pil:130},
+ boxy:{cab:[[40,70],[41,46],[48,43],[214,43],[226,47],[236,70]],pre:[[22,100],[22,68]],post:[[262,70],[298,72],[303,84],[303,100]],r:23,pil:140},
+ fast:{cab:[[84,74],[110,56],[146,47],[184,45],[216,56],[234,74]],pre:[[22,104],[22,84],[44,78]],post:[[262,78],[292,84],[302,95],[302,104]],r:20,pil:158},
+ pickup:{cab:[[124,70],[126,46],[134,43],[176,43],[210,52],[236,70]],pre:[[22,100],[22,70],[60,69]],post:[[262,74],[296,76],[303,86],[303,100]],r:23,pil:178},
+ van:{cab:[[28,70],[30,46],[40,42],[196,42],[226,58],[240,72]],pre:[[22,100],[22,68]],post:[[266,76],[294,80],[302,92],[302,100]],r:21,pil:130},
+ retro:{cab:[[56,76],[66,58],[100,44],[150,42],[196,52],[222,76]],pre:[[34,104],[34,88],[44,82]],post:[[250,80],[276,84],[296,92],[298,104]],r:19,pil:140},
+ long:{cab:[[116,72],[136,56],[166,50],[196,50],[216,60],[230,72]],pre:[[22,104],[22,82],[40,76]],post:[[250,74],[286,76],[303,84],[303,104]],r:20,pil:166},
+ city:{cab:[[54,74],[62,54],[86,45],[170,44],[206,52],[232,74]],pre:[[38,104],[38,80]],post:[[262,80],[284,86],[293,96],[293,104]],r:19,pil:140},
+ cross:{cab:[[46,72],[52,50],[74,44],[184,43],[214,52],[238,72]],pre:[[24,102],[24,76]],post:[[266,76],[292,82],[302,94],[302,102]],r:22,pil:140},
+ road:{cab:[[122,76],[140,64],[168,60],[198,62],[226,74]],pre:[[22,104],[22,86],[48,80]],post:[[262,78],[292,84],[303,94],[303,104]],r:19,pil:170},
  suv:{cab:[[40,70],[44,48],[60,43],[196,43],[220,52],[238,70]],pre:[[22,100],[22,66]],post:[[270,74],[292,80],[302,92],[302,100]],r:23,pil:140}
 };
 const TYPE_RU={moto:'мотоцикл',boat:'судно',plane:'самолёт',coupe:'купе',super:'суперкар',sedan:'седан',hatch:'хэтчбек',wagon:'универсал',suv:'кроссовер'};
@@ -1744,6 +1795,19 @@ function drawOther(x,c,W,H){
 }
 
 let OC=null;
+function crispPath(x,pts,R){
+  const n=pts.length;
+  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  const st=mid(pts[n-1],pts[0]);x.beginPath();x.moveTo(st[0],st[1]);
+  for(let i=0;i<n;i++){
+    const p=pts[i],a=pts[(i+n-1)%n],b=pts[(i+1)%n];
+    const la=Math.hypot(p[0]-a[0],p[1]-a[1])||1,lb=Math.hypot(p[0]-b[0],p[1]-b[1])||1;
+    const r=Math.min(R,la*.48,lb*.48);
+    x.lineTo(p[0]+(a[0]-p[0])/la*r,p[1]+(a[1]-p[1])/la*r);
+    x.quadraticCurveTo(p[0],p[1],p[0]+(b[0]-p[0])/lb*r,p[1]+(b[1]-p[1])/lb*r);
+  }
+  x.closePath();
+}
 function smoothPath(x,pts){
   const n=pts.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
   const s=m(pts[n-1],pts[0]);x.beginPath();x.moveTo(s[0],s[1]);
@@ -1782,11 +1846,32 @@ function drawWheel(x,c,wx,wy,R,gy){
   x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.arc(wx-R*.04,wy-R*.04,R*.05,0,7);x.fill();
   wheelWear(x,c,wx,wy,R);
 }
+function carProf(c){
+  const b=c.m.brand,n=c.m.name,t=c.m.type,o={key:t,round:false,badge:''};
+  if(t==='boat'||t==='plane'||t==='moto')return o;
+  const is=(br,re)=>b===br&&(!re||re.test(n));
+  if(is('Mercedes',/G-Class/)||is('Land Rover',/Defender/)||is('Jeep',/Wrangler/)||is('Lada',/Niva/)||is('Toyota',/Land Cruiser/)||is('Lexus',/LX/)||is('Cadillac')||is('Mitsubishi',/Pajero/))o.key='boxy';
+  else if(is('Ford',/F-150/)||is('Toyota',/Hilux/)||is('Mitsubishi',/L200/))o.key='pickup';
+  else if(is('Volkswagen',/Transporter/)||is('Fiat',/Doblo/))o.key='van';
+  else if(is('Volkswagen',/Beetle/))o.key='retro';
+  else if(is('Porsche',/911|Panamera|Taycan|Cayman/)||b==='Tesla'||is('Mercedes',/CLS|AMG GT/)||is('BMW',/i8|Underglow/)||is('Aston Martin')||is('Maserati',/Gran|Ghibli/)||is('Jaguar',/F-Type/))o.key='fast';
+  else if(is('Mazda',/MX-5/)||is('Mercedes',/SLK/)||is('BMW',/Z4/)||is('Lotus')||is('Porsche',/Boxster/))o.key='road';
+  else if(is('Daewoo',/Matiz/)||is('Chevrolet',/Spark/)||is('Fiat',/Panda/)||b==='Smart'||b==='Mini'||is('Honda',/Fit|Jazz/)||is('Toyota',/Yaris/)||is('Suzuki',/Swift/)||is('Citroen',/C3/)||is('Skoda',/Fabia/)||is('Seat',/Ibiza/)||is('Dacia',/Sandero/)||is('Mazda',/^2/)||is('Volkswagen',/Beetle/)&&false)o.key='city';
+  else if(t==='suv'&&(is('Nissan',/Qashqai|Juke|X-Trail|Murano/)||is('Renault',/Duster/)||is('Ford',/Kuga/)||is('Honda',/CR-V/)||is('Toyota',/RAV4|Highlander/)||is('Hyundai',/Tucson/)||is('Kia',/Sportage/)||is('Mazda',/CX-5/)||is('Subaru',/Forester/)||is('Audi',/Q5|Q7/)||is('Range Rover',/Evoque/)||is('Porsche',/Macan|Cayenne/)||is('Volvo')||is('Mitsubishi',/Outlander/)||is('Infiniti')||is('Suzuki',/SX4/)||is('BMW',/X5|X6/)||is('Lexus',/RX/)||is('Mercedes',/GLE/)||is('Lamborghini',/Urus/)||is('Maserati')||is('Bentley')||is('Volkswagen',/Touareg/)||is('Jeep',/Grand/)||is('Range Rover')||is('Land Rover',/Discovery/)))o.key='cross';
+  else if(is('Nissan',/350Z|370Z|GT-R/)||is('Toyota',/Supra|86/)||is('Subaru',/BRZ/)||is('Mazda',/RX-8/)||is('Audi',/TT|S5/)||is('Infiniti',/G37/)||is('Mitsubishi',/3000GT/)||is('BMW',/M3|M2/)||is('Mercedes',/C63/)||is('Ford',/GT/)||is('Honda',/NSX/))o.key='fast';
+  else if(is('Ford',/Mustang/)||is('Chevrolet',/Camaro|Corvette/)||b==='Dodge'||is('Chrysler'))o.key='long';
+  if(b==='Porsche'||b==='Mini'||is('Volkswagen',/Beetle/)||is('Jeep',/Wrangler/)||is('Land Rover',/Defender/)||is('Mercedes',/G-Class/)||is('Smart')||is('Fiat',/Panda/)||is('Lada',/Niva/)||is('Mazda',/MX-5/)||is('Nissan',/Juke/))o.round=true;
+  const B={'Volkswagen':'VW','Mercedes':'Mercedes','BMW':'BMW','Audi':'Audi','Toyota':'TOYOTA','Lada':'LADA','Renault':'RENAULT','Skoda':'ŠKODA','Ford':'Ford','Opel':'OPEL','Honda':'HONDA','Nissan':'NISSAN','Kia':'KIA','Hyundai':'HYUNDAI','Mazda':'MAZDA','Mitsubishi':'MITSUBISHI','Lexus':'LEXUS','Volvo':'VOLVO','Peugeot':'PEUGEOT','Citroen':'CITROËN','Fiat':'FIAT','Suzuki':'SUZUKI','Subaru':'SUBARU','Tesla':'TESLA','Porsche':'PORSCHE','Ferrari':'Ferrari','Lamborghini':'LAMBORGHINI','McLaren':'McLAREN','Chevrolet':'CHEVROLET','Daewoo':'DAEWOO','Mini':'MINI','Smart':'smart','Jeep':'JEEP','Dodge':'DODGE','Bentley':'BENTLEY','Maserati':'MASERATI','Jaguar':'Jaguar','Cadillac':'CADILLAC','Infiniti':'INFINITI','Seat':'SEAT','Dacia':'DACIA','Alfa Romeo':'ALFA ROMEO','Saab':'SAAB','Lotus':'LOTUS','Chrysler':'CHRYSLER','Range Rover':'RANGE ROVER','Land Rover':'LAND ROVER','Aston Martin':'ASTON MARTIN','Rolls-Royce':'ROLLS-ROYCE','Bugatti':'BUGATTI','Pagani':'PAGANI','Koenigsegg':'KOENIGSEGG','ZAZ':'ЗАЗ','VAZ':'ВАЗ'};
+  o.badge=B[b]||b.toUpperCase();
+  const sub=n.match(/\b(M3|M5|M2|RS6|RS3|R8|TT|GT-R|C63 AMG|AMG GT|WRX STI|Evo X|GR Supra|Golf R|GTI|Turbo|Carrera)\b/);
+  if(sub)o.sub=sub[1].replace('Evo X','EVO');
+  return o;
+}
 function drawCarBody(x,c,W,H){
-  const s=SH[c.m.type],gy=c.m.type==='suv'?124:122,r=s.r,wy=gy-r,col=c.color,suv=c.m.type==='suv';
+  const pf=carProf(c),s=SH[pf.key]||SH[c.m.type],suv=c.m.type==='suv'||pf.key==='boxy'||pf.key==='pickup',gy=suv?124:122,r=s.r,wy=gy-r,col=c.color;
   const pts=[...s.pre,...s.cab,...s.post];
   const px0=pts[0][0],nx=s.post[s.post.length-1][0],ty=suv?84:88;
-  const body=()=>smoothPath(x,pts);
+  const body=()=>crispPath(x,pts,13);
   // paint
   const g=x.createLinearGradient(0,43,0,106);
   g.addColorStop(0,shade(col,.42));g.addColorStop(.26,shade(col,.14));g.addColorStop(.5,col);g.addColorStop(.68,shade(col,-.2));g.addColorStop(.84,shade(col,-.5));g.addColorStop(1,shade(col,-.72));
@@ -1811,18 +1896,18 @@ function drawCarBody(x,c,W,H){
   // windows
   const cc=s.cab,cx=cc.reduce((a,p)=>a+p[0],0)/cc.length;
   const wp=cc.map(p=>[cx+(p[0]-cx)*.88,p[1]>=69?p[1]-2:p[1]+4.5]);
-  smoothPath(x,wp);
+  crispPath(x,wp,7);
   const wg=x.createLinearGradient(0,45,0,72);wg.addColorStop(0,'#6a82a8');wg.addColorStop(.55,'#1b2338');wg.addColorStop(1,'#0a0d15');
   x.fillStyle=wg;x.fill();
-  x.save();smoothPath(x,wp);x.clip();
+  x.save();crispPath(x,wp,7);x.clip();
   x.fillStyle='rgba(255,255,255,.17)';
   x.beginPath();x.moveTo(cx-46,40);x.lineTo(cx-14,40);x.lineTo(cx-62,80);x.lineTo(cx-94,80);x.closePath();x.fill();
   x.fillStyle='rgba(255,255,255,.09)';
   x.beginPath();x.moveTo(cx+4,40);x.lineTo(cx+16,40);x.lineTo(cx-30,80);x.lineTo(cx-42,80);x.closePath();x.fill();
   glassWear(x,c,cx,s);
   x.restore();
-  x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=1.4;smoothPath(x,wp);x.stroke();
-  x.save();smoothPath(x,wp);x.clip();x.strokeStyle=shade(col,-.25);x.lineWidth=3;x.beginPath();x.moveTo(s.pil,40);x.lineTo(s.pil,74);x.stroke();x.restore();
+  x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=1.8;crispPath(x,wp,7);x.stroke();
+  x.save();crispPath(x,wp,7);x.clip();x.strokeStyle=shade(col,-.55);x.lineWidth=3.4;x.beginPath();x.moveTo(s.pil,40);x.lineTo(s.pil,74);x.stroke();x.restore();
   // handles, mirror
   x.fillStyle='rgba(0,0,0,.4)';x.fillRect(s.pil-52,77.6,10,2);x.fillRect(s.pil+24,77.6,10,2);
   x.fillStyle=shade(col,.6);x.fillRect(s.pil-52,76,10,2.2);x.fillRect(s.pil+24,76,10,2.2);
@@ -1841,6 +1926,15 @@ function drawCarBody(x,c,W,H){
   x.fillStyle=hl;x.beginPath();x.moveTo(nx-25,ty-5);x.quadraticCurveTo(nx-9,ty-10,nx-1,ty-3);x.lineTo(nx-2,ty+3);x.quadraticCurveTo(nx-12,ty+5,nx-23,ty+1);x.closePath();x.fill();
   x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=.8;x.stroke();
   x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=1.2;x.beginPath();x.moveTo(nx-22,ty-2);x.quadraticCurveTo(nx-10,ty-6,nx-3,ty-2);x.stroke();
+  if(pf.round){const hr=x.createRadialGradient(nx-9,ty-1,0,nx-9,ty-1,8);hr.addColorStop(0,dead?'#8d939e':'#ffffff');hr.addColorStop(.55,dead?'#5a606b':'#fff3c4');hr.addColorStop(1,'#8a93a5');x.fillStyle=hr;x.beginPath();x.arc(nx-9,ty-1,7.2,0,7);x.fill();x.strokeStyle='rgba(20,20,24,.85)';x.lineWidth=1.3;x.stroke();x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1;x.beginPath();x.arc(nx-9.6,ty-1.6,4,Math.PI*1.1,Math.PI*1.75);x.stroke()}
+  // brand badge on rear quarter
+  if(c.glow){x.save();const t=(typeof performance!=='undefined'?performance.now():0)/900,h1=Math.floor(180+90*Math.sin(t)),h2=(h1+110)%360;
+    x.globalCompositeOperation='lighter';
+    const g=x.createRadialGradient(162,gy-2,4,162,gy-2,150);g.addColorStop(0,'hsla('+h1+',100%,60%,.75)');g.addColorStop(.55,'hsla('+h2+',100%,55%,.35)');g.addColorStop(1,'hsla('+h2+',100%,50%,0)');
+    x.fillStyle=g;x.beginPath();x.ellipse(162,gy-2,150,16,0,0,7);x.fill();
+    x.shadowColor='hsl('+h1+',100%,60%)';x.shadowBlur=10;x.strokeStyle='hsl('+h1+',100%,75%)';x.lineWidth=2.2;x.beginPath();x.moveTo(px0+34,102.5);x.lineTo(nx-34,102.5);x.stroke();x.restore()}
+  x.save();x.font='800 5.6px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=1.8;x.strokeStyle='rgba(0,0,0,.6)';const bt=pf.badge+(pf.sub?' '+pf.sub:''),bx=162,by=93;x.strokeText(bt,bx,by);x.fillStyle='rgba(255,255,255,.9)';x.fillText(bt,bx,by);x.restore();
+  if(pf.key==='boxy'||(c.m.type==='suv'&&pf.key==='suv')||pf.key==='wagon'){x.strokeStyle='rgba(15,15,18,.85)';x.lineWidth=1.6;x.beginPath();x.moveTo(s.cab[1][0]+6,s.cab[2][1]-2.5);x.lineTo(s.cab[s.cab.length-2][0]-8,s.cab[2][1]-2.5);x.stroke()}
   lampWear(x,c,nx,ty);
   if(known(c,'engine')&&c.cond.engine<40)smoke(x,rng(c.id*5+1),nx-38,ty-8,c.cond.engine<22);
   x.fillStyle=dead?'#4a4f58':'#ffe9a3';x.beginPath();x.ellipse(nx-8,ty+10,2.6,1.6,0,0,7);x.fill();
@@ -2152,6 +2246,8 @@ const km=n=>n.toLocaleString('ru-RU')+' км';
 const kmU=(c,n)=>n.toLocaleString('ru-RU')+(c.m.type==='boat'?' м-ч':c.m.type==='plane'?' л-ч':' км');
 function badges(c){
   let s='';
+  if(c.mega&&c.limAt)s+='<span class="bd l limcd" data-at="'+c.limAt+'">💎 Лимитка · '+limFmt(c.limAt)+'</span>';
+  if(c.found===G.day)s+='<span class="bd n">🔎 Находка</span>';
   if(c.urgent)s+='<span class="bd u">Срочно</span>';
   if(c.born>=G.day)s+='<span class="bd n">Новое</span>';
   return s?'<div class="bds">'+s+'</div>':'';
@@ -2511,6 +2607,8 @@ document.addEventListener('click',e=>{
     case 'enddeal':endDeal();render();break;
     case 'loan2':takeLoan(+t.dataset.n);render();break;
     case 'repay':repayLoan(+t.dataset.n);render();break;
+    case 'partner':partnerHire();render();break;
+    case 'rebirth':rebirth();break;
     case 'bizbuy':bizBuy(t.dataset.k);render();break;
     case 'dojob':doJob(+t.dataset.v);render();break;
     case 'vipgive':vipGive(+t.dataset.v,+t.dataset.c);render();break;
@@ -3053,8 +3151,49 @@ function vipGive(vid,cid){
   const price=vipPrice(c,v);G.vip=G.vip.filter(x=>x!==v);G.biz.vipDone++;addRep(2);
   finishSale(c,price,'VIP-заказ: продан '+v.who+'. ');
 }
+const PART_LV=[null,{n:'Стажёр',cost:2000,wage:40,find:1},{n:'Опытный',cost:6000,wage:100,find:2},{n:'Профи',cost:15000,wage:220,find:3}];
+function partLv(){return (G.part&&G.part.lv)||0}
+function partnerHire(){
+  const lv=partLv()+1,P=PART_LV[lv];if(!P)return;
+  if(G.cash<P.cost)return toast('Не хватает денег: '+money(P.cost)+'.');
+  G.cash-=P.cost;G.part={lv,found:(G.part&&G.part.found)||0};
+  addLog('🔎 Напарник «'+P.n+'»: ищет '+P.find+' выгодн'+(P.find===1?'ую находку':'ые находки')+' в день, зарплата '+money(P.wage)+'/день.','a');sfx.buy();toast('Напарник: '+P.n);
+}
+function partnerScout(){
+  const lv=partLv();if(!lv)return;const P=PART_LV[lv];
+  if(G.cash<P.wage){addLog('Напарник не вышел: нечем платить '+money(P.wage)+'.','r');return}
+  G.cash-=P.wage;
+  const pool=G.market.filter(c=>!c.mega&&!c.found&&askOf(c)<=G.cash).map(c=>({c,gain:trueValue(c)-askOf(c)})).sort((a,b)=>b.gain-a.gain);
+  const got=pool.slice(0,P.find).filter(x=>x.gain>0);
+  if(!got.length){addLog('Напарник обошёл рынок: выгодного ничего нет. Зарплата −'+money(P.wage)+'.','a');return}
+  for(const x of got){
+    const c=x.c;c.found=G.day;c.k.body=c.k.int=c.k.engine=c.k.trans=c.k.elec=c.k.acc=true;
+    G.part.found=(G.part.found||0)+1;
+    addLog('🔎 Напарник нашёл: '+title(c)+' за '+money(askOf(c))+', ориентировочная выгода '+money(x.gain)+'. Состояние проверено.','g');
+  }
+  const f=got[0].c;toast('🔎 Напарник нашёл '+title(f)+(got.length>1?' и ещё '+(got.length-1):''));
+}
+function partnerHtml(){
+  const lv=partLv(),P=PART_LV[lv],N=PART_LV[lv+1];
+  return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔎 Напарник</b><span class="tag'+(lv?' g':'')+'">'+(lv?P.n:'не нанят')+'</span></div><div class="sub" style="margin:6px 0 10px">Каждый день сам обходит рынок, находит самые выгодные машины и проверяет их состояние. Находки помечены «🔎 Находка». '+(lv?'Сейчас: '+P.find+' находк'+(P.find===1?'а':'и')+' в день, зарплата '+money(P.wage)+'/день. Найдено всего: '+((G.part&&G.part.found)||0)+'.':'')+'</div>'+(N?'<button class="btn '+(lv?'':'pri ')+'full" style="width:100%" data-a="partner">'+(lv?'Повысить до «'+N.n+'»':'Нанять «'+N.n+'»')+'<small>'+money(N.cost)+' · зарплата '+money(N.wage)+'/день · '+N.find+' в день</small></button>':'<div class="sub">Максимальный уровень.</div>')+'</div>';
+}
+const RB_NEED=1000000;
+function rbMul(){return 1+(G.rb||0)*.05}
+function rbStart(n){return Math.round(15000*(1+n*.5)/100)*100}
+function rebirth(){
+  if(netWorth()<RB_NEED)return toast('Нужен капитал '+money(RB_NEED)+'.');
+  const n=(G.rb||0)+1,acc=G.acc,nw=Math.round(netWorth());
+  if(!confirm('Переродиться? Прогресс, машины и деньги сбросятся. Навсегда останутся бонусы: старт '+money(rbStart(n))+' и +'+(n*5)+'% к ценам покупателей.'))return;
+  newGame();G.rb=n;if(acc)G.acc=acc;G.cash=rbStart(n);G.stats.rbBest=Math.max(G.stats.rbBest||0,nw);
+  addLog('🔄 Перерождение №'+n+'! Стартовый капитал '+money(G.cash)+', покупатели платят на '+(n*5)+'% больше.','g');
+  save();tab='market';sheet=null;$('sheet').hidden=true;restartArm=false;animNext=true;render();sfx.win();toast('Перерождение №'+n);
+}
+function rbHtml(){
+  const n=G.rb||0,nw=netWorth(),ok=nw>=RB_NEED,pc=clamp(nw/RB_NEED*100,0,100);
+  return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔄 Перерождение</b><span class="tag'+(n?' g':'')+'">№ '+n+'</span></div><div class="sub" style="margin:6px 0 10px">Сбрось прогресс и начни заново с бонусами навсегда: +50% к стартовым деньгам и +5% к ценам покупателей за каждое перерождение.</div><div class="meter"><i style="width:'+pc+'%;background:var(--blue)"></i></div><div class="sub" style="margin:6px 0 10px">Капитал '+money(nw)+' из '+money(RB_NEED)+'. Сейчас: старт '+money(rbStart(n))+', покупатели +'+n*5+'%. После: старт '+money(rbStart(n+1))+', +'+(n+1)*5+'%.</div><button class="btn '+(ok?'pri ':'')+'full" style="width:100%" data-a="rebirth"'+(ok?'':' disabled')+'>'+(ok?'Переродиться':'Нужно '+money(RB_NEED))+'</button></div>';
+}
 function bizHtml(){
-  bizInit();let h='';
+  bizInit();let h=partnerHtml()+rbHtml();
   for(const k of ['wash','svc']){
     const B=BIZ[k],lv=G.biz[k];
     h+='<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">'+B.name+'</b><span class="tag'+(lv?' g':'')+'">'+(lv?'ур. '+lv+' из 5':'не открыт')+'</span></div><div class="sub" style="margin:6px 0 10px">'+B.desc+'</div>'+
@@ -3533,6 +3672,8 @@ function socHtml(){
   const rs=NET.rsort==='rep'?'rep':'w';
   const rows=[{u:me,w:Math.round(netWorth()),rep:Math.round(G.rep),d:G.day,n:p.nick}].concat(fids.map(u=>{const q=NET.profiles[u]||{};return {u,w:q.worth||0,rep:q.rep||0,d:q.day||0,n:nickOf(u)}})).sort((x,y)=>y[rs]-x[rs]);
   h+='<h2>Рейтинг друзей</h2><div class="r3" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn'+(rs==='w'?' pri':'')+'" data-a="rsort" data-s="w">По капиталу</button><button class="btn'+(rs==='rep'?' pri':'')+'" data-a="rsort" data-s="rep">По репутации</button></div><div class="log">'+rows.map((r,i)=>'<div class="'+(r.u===me?'a':'')+'"><b>'+(i+1)+'.</b> '+esc(r.n)+(r.u===me?' (ты)':'')+' · '+money(r.w)+' · реп. '+r.rep+' · день '+r.d+'</div>').join('')+'</div>';
+  const top=Object.entries(NET.profiles||{}).map(([u,q])=>({u,w:+q.worth||0,n:q.nick||'?',d:q.day||0})).filter(x=>x.u!==me).concat([{u:me,w:Math.round(netWorth()),n:p.nick,d:G.day}]).sort((a,b)=>b.w-a.w).slice(0,10);
+  h+='<h2>Топ-10 всех игроков</h2>'+top.map((x,i)=>'<div class="frow"'+(x.u===me?' style="outline:2px solid var(--blue);border-radius:14px"':'')+'><div class="ct"><b>'+(i+1)+'. '+esc(x.n)+(x.u===me?' (ты)':'')+'</b><span class="tag">'+money(x.w)+'</span></div><div class="sub">День '+x.d+'</div></div>').join('');
   return h;
 }
 function socRender(force){
