@@ -928,9 +928,9 @@ function load(){try{const s=localStorage.getItem(SAVE);if(s){G=JSON.parse(s);if(
 function addLog(t,c){G.log.unshift({d:G.day,t,c:c||''});if(G.log.length>60)G.log.pop()}
 
 /* ---------- cars ---------- */
-let FORCEPOOL=null;
+let FORCEPOOL=null,LIMOVR=null;
 function genCar(city){
-  const lim=Math.max(20000,netWorth()*1.5),rr=Math.random(),pool=FORCEPOOL?FORCEPOOL:rr<.03?MODELS:rr<.26?MODELS.filter(x=>x[2]==='boat'||x[2]==='plane'):rr<.42?MODELS.filter(x=>x[5]>=12000&&x[5]<=300000&&x[2]!=='boat'&&x[2]!=='plane'):MODELS.filter(x=>x[5]<=lim),m=pickModel(pool,city),year=ri(m[3],m[4]),age=YEAR-year;
+  const lim=LIMOVR||Math.max(20000,netWorth()*1.5),rr=Math.random(),pool=FORCEPOOL?FORCEPOOL:rr<.03?MODELS:rr<.26?MODELS.filter(x=>x[2]==='boat'||x[2]==='plane'):rr<.42?MODELS.filter(x=>x[5]>=12000&&x[5]<=300000&&x[2]!=='boat'&&x[2]!=='plane'):MODELS.filter(x=>x[5]<=lim),m=pickModel(pool,city),year=ri(m[3],m[4]),age=YEAR-year;
   const model={brand:m[0],name:m[1],type:m[2],val:m[5],yref:m[6],rel:m[7],sub:m[8]||''};
   let kmk=model.val>=40000?.4:model.val>=20000?.7:1,km=Math.max(model.val>=20000?3000:15000,Math.round(age*rnd(11000,21000)*kmk/1000)*1000);
   if(m[2]==='boat')km=Math.max(5,Math.round(age*rnd(40,140)));else if(m[2]==='plane')km=Math.max(20,Math.round(age*rnd(60,200)));else if(m[2]==='moto')km=Math.max(500,Math.round(age*rnd(2500,9000)/500)*500);
@@ -979,33 +979,82 @@ const VIPMOD=[['Porsche','917','coupe',1970,1970,14000000,1970,.5],['Bugatti','L
 ['Ferrari','330 P4','super',1967,1967,52000000,1967,.45],['Mercedes','Maybach Exelero','coupe',2005,2005,17000000,2005,.6],['Duesenberg','SJ Mormon Meteor','coupe',1935,1935,32000000,1935,.4],['Bugatti','Royale','coupe',1931,1931,78000000,1931,.4]];
 const BMWMEGA=['BMW','M8 Underglow Edition','coupe',2026,2026,150000000,2026,.7];
 const MEGAMOD=[['Mercedes','300 SLR Uhlenhaut Coupe','coupe',1955,1955,143000000,1955,.5],['Bugatti','Centodieci Unique','coupe',2022,2022,180000000,2022,.7],['Ferrari','250 GTO Prototype','super',1962,1962,250000000,1962,.5],['Lamborghini','Aventador Gold Edition','super',2026,2026,400000000,2026,.7],['Aston Martin','Valkyrie Diamond','super',2026,2026,750000000,2026,.7],['Rolls-Royce','Sweptail Royal One','coupe',2026,2026,100000000,2026,.7],['Tesla','Летающий Roadster Cosmos','super',2026,2026,50e10,2026,.6],['Pagani','Utopia Eternal','super',2026,2026,1e12,2026,.7]];
-function genMega(){
-  const bm=!G.limSeen||Math.random()<.5;G.limSeen=1;
-  FORCEPOOL=bm?[BMWMEGA]:MEGAMOD;let c;try{c=genCar()}finally{FORCEPOOL=null}
+function limHash(d){let x=(d*2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return x>>>0}
+function limSlot(d){
+  const h=limHash(d),pool=[BMWMEGA].concat(MEGAMOD),e=(h%2===0)?BMWMEGA:MEGAMOD[(h>>>1)%MEGAMOD.length];
+  const start=d*864e5+(4+h%16)*36e5+((h>>>5)%60)*6e4,dur=(10+(h>>>9)%16)*6e4;
+  const unit=e[5]>=5e11?1e10:1e8,ask=Math.round(e[5]*(.92+((h>>>13)%9)/100)/unit)*unit;
+  return {e,start,end:start+dur,ask,d};
+}
+function genMega(sl){
+  FORCEPOOL=[sl.e];let c;try{c=genCar()}finally{FORCEPOOL=null}
   if(c.m.name==='M8 Underglow Edition'){c.glow=true;c.color='#0b0d12'}
   c.docs='ok';c.acc=false;c.roll=false;c.km=c.shownKm=ri(1,9)*1000;
   for(const p of PARTS)c.cond[p[0]]=ri(70,95);
-  c.m.vip=true;c.mega=true;
-  const unit=c.m.val>=5e11?1e10:1e8;
-  c.ask=Math.round(c.m.val*rnd(.92,1)/unit)*unit;
+  c.m.vip=true;c.mega=true;c.ask=sl.ask;
   c.seller='Коллекционер · Киев';c.city='kyiv';c.urgent=false;c.floor=rnd(.95,.99);c.patience=3;c.born=G.day;
-  c.desc='Эксклюзив: существует в единственном экземпляре. Предложение ограничено по времени.';
-  c.lim=1e9;c.limAt=Date.now()+ri(10,25)*60000;
+  c.desc='Эксклюзив: одна на всех игроков. Предложение ограничено по времени.';
+  c.lim=1e9;c.limAt=sl.end;c.limD=sl.d;
   return c;
+}
+const SH_TIERS=[4000,6000,8000,12000,16000,22000,30000,45000,70000,120000,250000,600000,2e6,2e7];
+function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sharedBatch(ep){
+  const orig=Math.random,out=[];Math.random=mulb(ep*7919+13);
+  try{for(const t of SH_TIERS){LIMOVR=t;const c=genCar();c.sh=ep;c.shi=out.length;out.push(c)}}finally{Math.random=orig;LIMOVR=null}
+  return out;
+}
+function shKey(c){return c.mega?'l'+c.limD:(c.sh!=null?'c'+c.sh+'_'+c.shi:null)}
+function shBoughtElsewhere(c){const k=shKey(c);return !!(k&&NET.shb&&NET.shb[k]&&NET.shb[k].uid!==(NET.uid||'me'))}
+function shAnnounce(c,price){
+  const k=shKey(c);if(!k)return;
+  NET.shb[k]={k,uid:NET.uid||'me',nick:(NET.prof&&NET.prof.nick)||'Игрок',title:c.m.brand+' '+c.m.name,price,t:Date.now()};NET.shSeen[k]=1;
+  try{if(NET.db&&NET.uid)NET.db.doc('shbuys/'+k).set({k,uid:NET.uid,nick:(NET.prof&&NET.prof.nick)||'Игрок',title:c.m.brand+' '+c.m.name,price,t:Date.now()}).catch(()=>{})}catch(e){}
+}
+function onShb(first){
+  if(!G||!G.market)return;
+  const all=NET.shb||{};let removed=false,msgs=[];
+  for(const k in all){
+    const d=all[k];if(!d||d.uid===(NET.uid||'me'))continue;
+    const idx=G.market.findIndex(c=>shKey(c)===k);
+    if(idx>=0){
+      const c=G.market[idx];G.market.splice(idx,1);removed=true;
+      const sh=$('sheet');if(sh&&!sh.hidden&&sheet===c.id)closeSheet();
+      const dl=$('deal');if(dl&&!dl.hidden&&dealCar&&dealCar.id===c.id)dealClose();
+    }
+    if(!NET.shSeen[k]){NET.shSeen[k]=1;if(!first&&Date.now()-(d.t||0)<120000)msgs.push('🛒 '+(d.nick||'Игрок')+' купил '+d.title+' за '+money(d.price||0))}
+  }
+  if(msgs.length)toast(msgs[msgs.length-1]);
+  if(removed){const sh=$('sheet'),dl=$('deal');if(tab==='market'&&sh&&sh.hidden&&dl&&dl.hidden)render()}
+}
+function sharedTick(){
+  if(!G||!G.market||$('intro')&&!$('intro').hidden)return false;
+  const ep=Math.floor(Date.now()/36e5);
+  if(G.shEp===ep)return false;
+  const sh=$('sheet'),dl=$('deal');
+  if((sh&&!sh.hidden)||(dl&&!dl.hidden))return false;
+  G.market=G.market.filter(c=>!c.sh);
+  for(const c of sharedBatch(ep))if(!shBoughtElsewhere(c))G.market.push(c);
+  G.shEp=ep;toast('🌐 Общая витрина обновилась: одинаковые машины у всех игроков');
+  return true;
 }
 function limFmt(at){const t=Math.max(0,Math.round((at-Date.now())/1000)),m=Math.floor(t/60),s=t%60;return m+':'+String(s).padStart(2,'0')}
 function limTick(){
   if(!G||!G.market||$('intro')&&!$('intro').hidden)return;
   const now=Date.now();let m=G.market.find(x=>x.mega),changed=false;
-  if(m&&!m.limAt)m.limAt=now+600000;
   if(m&&m.limAt<=now){
     G.market=G.market.filter(x=>x!==m);changed=true;
     const sh=$('sheet');if(sh&&!sh.hidden&&sheet===m.id)closeSheet();
     const dl=$('deal');if(dl&&!dl.hidden&&dealCar&&dealCar.id===m.id)dealClose();
     toast('💎 Лимитка пропала: время вышло');
-  }else if(!m&&(G.limNext||0)<=now){
-    G.market.push(genMega());G.limNext=now+864e5;changed=true;toast('💎 На рынке появилась лимитка!');
+  }else if(!m){
+    const d0=Math.floor(now/864e5);
+    for(const d of [d0-1,d0]){
+      const sl=limSlot(d);
+      if(now>=sl.start&&now<sl.end&&G.limSpawned!==d){G.limSpawned=d;const lc=genMega(sl);if(shBoughtElsewhere(lc))break;G.market.push(lc);changed=true;toast('💎 На рынке появилась лимитка!');break}
+    }
   }
+  if(sharedTick())changed=true;
   if(changed){const sh=$('sheet'),dl=$('deal');if(tab==='market'&&sh&&sh.hidden&&dl&&dl.hidden)render()}
   document.querySelectorAll('.limcd').forEach(e=>{e.textContent='💎 Лимитка · '+limFmt(+e.dataset.at)});
 }
@@ -1025,7 +1074,7 @@ function fillVip(){if(!G.vipm)G.vipm=[];if(G.vipm.length>=6&&Math.random()<.25)G
 function fillMarket(){
   fillVip();
   
-  while(G.market.length<MARKET_SIZE)G.market.push(genCar());
+  while(G.market.filter(c=>!c.sh&&!c.mega).length<8)G.market.push(genCar());
   for(const k of CITY_IDS){if(k==='kyiv'||!G.br[k])continue;const list=G.cm[k]||(G.cm[k]=[]);while(list.length<MARKET_SIZE-4)list.push(genCar(k))}
   fillImport();
 }
@@ -1168,8 +1217,9 @@ function haggle(c,pct){
 function buy(c){
   if(G.cars.length>=cap())return toast('Гараж полон. Продай что-нибудь или расширь.');
   const ap=askOf(c);
+  if(shBoughtElsewhere(c)){dropFromMarkets(c);closeSheet();return toast('Эту машину уже купил другой игрок')}
   if(G.cash<ap)return toast('Не хватает денег.');
-  G.cash-=ap;c.bought=ap;c.ask=ap;dropFromMarkets(c);G.cars.push(c);delete c.lim;
+  shAnnounce(c,ap);G.cash-=ap;c.bought=ap;c.ask=ap;dropFromMarkets(c);G.cars.push(c);delete c.lim;
   addLog('Куплен '+c.m.brand+' '+c.m.name+' за '+money(ap)+'.','a');sfx.buy();stamp('Куплено','var(--amber)');closeSheet();toast('Куплено: '+c.m.brand+' '+c.m.name);
 }
 
@@ -1177,6 +1227,7 @@ let dealCar=null;
 function dealAdd(cls,t){const box=$('dealm');if(!box)return;const d=document.createElement('div');d.className='b '+cls;d.textContent=t;box.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));box.scrollTop=box.scrollHeight}
 function dealBtn(){const c=dealCar,bb=$('dealgo');if(c&&bb)bb.textContent='Оформить за '+money(askOf(c));const h=$('dealh');if(h&&c)h.textContent=c.m.brand+' '+c.m.name+' · '+money(askOf(c))}
 function dealChat(c){
+  if(shBoughtElsewhere(c)){dropFromMarkets(c);closeSheet();return toast('Эту машину уже купил другой игрок')}
   if(G.cars.length>=cap())return toast('Гараж полон. Продай что-нибудь или расширь.');
   if(G.cash<askOf(c))return toast('Не хватает денег.');
   const nm=c.seller.split(' · ')[0],el=$('deal');
@@ -1340,8 +1391,8 @@ function nextDay(){
       G.offers.push({id:uid++,cid:c.id,price,who:rgWho||pick(b.names),reg:isReg,bt:b.id,perceived:per,tol:b.tol,exp:G.day+1});chatOffer(G.offers[G.offers.length-1]);
     }
   }
-  G.market=G.market.filter(c=>c.mega?(c.limAt||0)>Date.now():c.lim?c.lim>=G.day:Math.random()<.6);for(const k in G.cm)G.cm[k]=G.cm[k].filter(()=>Math.random()<.6);G.imp=G.imp.filter(()=>Math.random()<.65);processOrders();dailyExtras();sellerLeads();
-  for(const c of [...G.market,...Object.values(G.cm).flat()])c.ask=Math.max((c.m.type==='boat'||c.m.type==='plane')?2000000:400,Math.round(c.ask*.97/50)*50);
+  G.market=G.market.filter(c=>c.sh?true:c.mega?(c.limAt||0)>Date.now():c.lim?c.lim>=G.day:Math.random()<.6);for(const k in G.cm)G.cm[k]=G.cm[k].filter(()=>Math.random()<.6);G.imp=G.imp.filter(()=>Math.random()<.65);processOrders();dailyExtras();sellerLeads();
+  for(const c of [...G.market.filter(x=>!x.sh),...Object.values(G.cm).flat()])c.ask=Math.max((c.m.type==='boat'||c.m.type==='plane')?2000000:400,Math.round(c.ask*.97/50)*50);
   fillMarket();
   partnerScout();
   dayEvent();
@@ -2246,6 +2297,7 @@ const km=n=>n.toLocaleString('ru-RU')+' км';
 const kmU=(c,n)=>n.toLocaleString('ru-RU')+(c.m.type==='boat'?' м-ч':c.m.type==='plane'?' л-ч':' км');
 function badges(c){
   let s='';
+  if(c.sh)s+='<span class="bd n">🌐 Общая</span>';
   if(c.mega&&c.limAt)s+='<span class="bd l limcd" data-at="'+c.limAt+'">💎 Лимитка · '+limFmt(c.limAt)+'</span>';
   if(c.found===G.day)s+='<span class="bd n">🔎 Находка</span>';
   if(c.urgent)s+='<span class="bd u">Срочно</span>';
@@ -2625,7 +2677,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='pr'){const c=findCar(+e.target.dataset.id);$('pv').textContent=money(+e.target.value);if(c)$('demand').textContent=demandText(c,+e.target.value)}
 });
 /* ================= online: account, friends, loans, car sales ================= */
-const NET={db:null,user:null,uid:null,prof:null,profiles:{},friends:[],loans:[],sales:[],gifts:[],err:'',msg:'',open:false,dirty:false,lastPush:'',timer:0,pend:0,found:null};
+const NET={shb:{},shSeen:{},shT0:0,db:null,user:null,uid:null,prof:null,profiles:{},friends:[],loans:[],sales:[],gifts:[],err:'',msg:'',open:false,dirty:false,lastPush:'',timer:0,pend:0,found:null};
 const SOC=new Set(['avdel','eye','pwset','pwdel','pwskip','vgar','vgx','raceadd','rok','rno','rcancel','bidc','aucadd','rsort','fbtab','fblogin','fbreg','fbout','oretry','gok','gno','gcancel','addfok','addfx','ologin','ologout','oexport','oimport','opass','osendm','osendc','orecv','ocopy','oclose','gcash','gcar','oacc','ofadd','ofdel','ogcash','ogcar','oloan','orepay','obuy','soc','socx','acc','addf','fok','fno','fdel','askloan','lgive','lno','lcancel','lrepay','lforgive','buyc','cancelsale','fsell']);
 let NETDONE={};
 const nickOf=u=>{const p=NET.profiles[u];return p&&p.nick?p.nick:'Игрок'};
@@ -2774,6 +2826,7 @@ async function netInit(){
     db.collection('friends').where('users','array-contains',uid0).onSnapshot(q=>{NET.friends=q.docs.map(d=>Object.assign({id:d.id},d.data()));onNet()},er);
     db.collection('loans').where('users','array-contains',uid0).onSnapshot(q=>{NET.loans=q.docs.map(d=>Object.assign({id:d.id},d.data()));onNet()},er);
     db.collection('gifts').where('users','array-contains',uid0).onSnapshot(q=>{NET.gifts=q.docs.map(d=>Object.assign({id:d.id},d.data()));onNet()},er);
+    {let fst=true;db.collection('shbuys').where('t','>',Date.now()-864e5).onSnapshot(q=>{const m={};q.docs.forEach(d=>{m[d.id]=d.data()});NET.shb=m;onShb(fst);fst=false},()=>{})}
     db.collection('carsale').onSnapshot(q=>{NET.sales=q.docs.map(d=>Object.assign({id:d.id},d.data()));onNet()},er);
     cloudLoad();
     onNet();
@@ -3182,15 +3235,15 @@ function rbMul(){return 1+(G.rb||0)*.05}
 function rbStart(n){return Math.round(15000*(1+n*.5)/100)*100}
 function rebirth(){
   if(netWorth()<RB_NEED)return toast('Нужен капитал '+money(RB_NEED)+'.');
-  const n=(G.rb||0)+1,acc=G.acc,nw=Math.round(netWorth());
-  if(!confirm('Переродиться? Прогресс, машины и деньги сбросятся. Навсегда останутся бонусы: старт '+money(rbStart(n))+' и +'+(n*5)+'% к ценам покупателей.'))return;
-  newGame();G.rb=n;if(acc)G.acc=acc;G.cash=rbStart(n);G.stats.rbBest=Math.max(G.stats.rbBest||0,nw);
+  const n=(G.rb||0)+1,acc=G.acc,nw=Math.round(netWorth()),keep={rep:G.rep,tt:G.tt,day:G.day,lim:G.limSpawned,mega:G.market.find(x=>x.mega)};
+  if(!confirm('Переродиться? Машины, деньги и бизнес сбросятся. Останутся репутация, подписчики, дни и бонусы: старт '+money(rbStart(n))+' и +'+(n*5)+'% к ценам покупателей.'))return;
+  newGame();G.rb=n;if(acc)G.acc=acc;G.rep=keep.rep;G.tt=keep.tt;G.day=keep.day;G.limSpawned=keep.lim;if(keep.mega&&keep.mega.limAt>Date.now())G.market.push(keep.mega);G.cash=rbStart(n);G.stats.rbBest=Math.max(G.stats.rbBest||0,nw);
   addLog('🔄 Перерождение №'+n+'! Стартовый капитал '+money(G.cash)+', покупатели платят на '+(n*5)+'% больше.','g');
   save();tab='market';sheet=null;$('sheet').hidden=true;restartArm=false;animNext=true;render();sfx.win();toast('Перерождение №'+n);
 }
 function rbHtml(){
   const n=G.rb||0,nw=netWorth(),ok=nw>=RB_NEED,pc=clamp(nw/RB_NEED*100,0,100);
-  return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔄 Перерождение</b><span class="tag'+(n?' g':'')+'">№ '+n+'</span></div><div class="sub" style="margin:6px 0 10px">Сбрось прогресс и начни заново с бонусами навсегда: +50% к стартовым деньгам и +5% к ценам покупателей за каждое перерождение.</div><div class="meter"><i style="width:'+pc+'%;background:var(--blue)"></i></div><div class="sub" style="margin:6px 0 10px">Капитал '+money(nw)+' из '+money(RB_NEED)+'. Сейчас: старт '+money(rbStart(n))+', покупатели +'+n*5+'%. После: старт '+money(rbStart(n+1))+', +'+(n+1)*5+'%.</div><button class="btn '+(ok?'pri ':'')+'full" style="width:100%" data-a="rebirth"'+(ok?'':' disabled')+'>'+(ok?'Переродиться':'Нужно '+money(RB_NEED))+'</button></div>';
+  return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔄 Перерождение</b><span class="tag'+(n?' g':'')+'">№ '+n+'</span></div><div class="sub" style="margin:6px 0 10px">Начни заново с бонусами навсегда. Репутация, подписчики и дни сохраняются: +50% к стартовым деньгам и +5% к ценам покупателей за каждое перерождение.</div><div class="meter"><i style="width:'+pc+'%;background:var(--blue)"></i></div><div class="sub" style="margin:6px 0 10px">Капитал '+money(nw)+' из '+money(RB_NEED)+'. Сейчас: старт '+money(rbStart(n))+', покупатели +'+n*5+'%. После: старт '+money(rbStart(n+1))+', +'+(n+1)*5+'%.</div><button class="btn '+(ok?'pri ':'')+'full" style="width:100%" data-a="rebirth"'+(ok?'':' disabled')+'>'+(ok?'Переродиться':'Нужно '+money(RB_NEED))+'</button></div>';
 }
 function bizHtml(){
   bizInit();let h=partnerHtml()+rbHtml();
