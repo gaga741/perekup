@@ -1,11 +1,3 @@
-<!doctype html><html lang="ru"><head>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#080c1a">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Перекуп">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Перекуп</title>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
@@ -1115,6 +1107,10 @@ function avgCond(c,mode){
   for(const p of PARTS){const known=mode==='true'||c.k[p[0]];s+=(known?c.cond[p[0]]:62)*p[2];w+=p[2]}
   return s/w;
 }
+const SEAS=[{n:'Весна',e:'🌱',up:{moto:1.06,coupe:1.05},down:{}},{n:'Лето',e:'☀️',up:{coupe:1.12,super:1.12,moto:1.1,boat:1.12},down:{suv:.92,wagon:.94}},{n:'Осень',e:'🍂',up:{suv:1.05,wagon:1.04},down:{boat:.93,moto:.94}},{n:'Зима',e:'❄️',up:{suv:1.12,wagon:1.08},down:{coupe:.9,super:.9,moto:.86,boat:.9}}];
+const seasonIx=()=>Math.floor((Math.max(1,(G&&G.day)||1)-1)/30)%4;
+const seasonMul=c=>{const s=SEAS[seasonIx()],t=c.m.type;return s.up[t]||s.down[t]||1};
+const seasonLine=()=>{const s=SEAS[seasonIx()];const f=o=>Object.keys(o).map(k=>(TYPE_RU[k]||k)+' '+(o[k]>1?'+':'−')+Math.round(Math.abs(o[k]-1)*100)+'%').join(', ');const a=f(s.up),b=f(s.down);return s.e+' '+s.n+' · до дня '+(Math.floor((G.day-1)/30)+1)*30+(a?' · дороже: '+a:'')+(b?' · дешевле: '+b:'')};
 function valueOf(c,mode,seller){
   const m=c.m,age=YEAR-c.year;
   const base=m.val*Math.max(.35,1+0.06*(c.year-m.yref));
@@ -1123,17 +1119,29 @@ function valueOf(c,mode,seller){
   let avg=avgCond(c,mode);if(seller)avg=avg*.5+80*.5;
   const cf=.35+.65*avg/100;
   const accF=seller?1:(mode==='true'?(c.acc?.88:1):(c.k.acc&&c.acc?.88:1));
-  const v=Math.round(base*kmF*cf*accF*(c.clean?1.03:1)*(1+(typeof tuneBonus==='function'?tuneBonus(c):0))*G.idx/10)*10;
+  const v=Math.round(base*kmF*cf*accF*(c.clean?1.03:1)*(1+(typeof tuneBonus==='function'?tuneBonus(c):0))*G.idx*(G.cars.indexOf(c)>=0?seasonMul(c):1)/10)*10;
   return (ty==='boat'||ty==='plane')?Math.max(v,2000000):v;
 }
 const sellerValue=c=>valueOf(c,'true',true);
 const trueValue=c=>valueOf(c,'true');
 const knownValue=c=>valueOf(c,'known');
 const pm=()=>{const w=netWorth();return w>=1e12?1.30:w>=1e9?1.15:w>=1e6?1.05:1};
-const askOf=c=>Math.round(c.ask*pm()/10)*10;
+const askOf=c=>Math.round(c.ask*pm()*(G.cars.indexOf(c)>=0?1:seasonMul(c))/10)*10;
 function netWorth(){return (typeof bizAsset==='function'?bizAsset():0)+(typeof socialNet==='function'?socialNet():0)+G.cash-(G.stats.loans||0)*1500+salonAsset()+branchAsset()-G.bank.debt+G.orders.reduce((s,o)=>s+o.total,0)+G.coll.reduce((s,c)=>s+trueValue(c)*.88,0)+G.cars.reduce((s,c)=>s+trueValue(c)*.88-(c.docs&&c.docs!=='ok'?docFixCost(c):0),0)}
 function repairCost(c,part){
   return Math.round(repairCost0(c,part)*pm()/10)*10;
+}
+const PARTN={engine:'Комплект ГРМ и прокладки',trans:'Комплект сцепления',body:'Кузовные панели и краска',elec:'Генератор и проводка',int:'Обивка салона'};
+const partBase=(c,part)=>Math.round(repairCost(c,part)*.62/10)*10;
+const partPrice=(c,part)=>Math.round(partBase(c,part)*(1-clubDisc())/10)*10;
+const laborCost=(c,part)=>Math.max(10,repairCost(c,part)-partBase(c,part));
+function buyPart(c,part){
+  if(c.cond[part]>=92)return toast('Тут и так всё хорошо.');
+  if(c.pp&&c.pp[part])return toast('Запчасть уже куплена.');
+  const pr=partPrice(c,part);
+  if(G.cash<pr)return toast('Не хватает денег на запчасть.');
+  G.cash-=pr;c.invest+=pr;if(!c.pp)c.pp={};c.pp[part]=1;
+  msg='Куплено в магазине: '+PARTN[part].toLowerCase()+' за '+money(pr)+'. Теперь можно ставить.';sfx.click();
 }
 function repairCost0(c,part){
   const p=PARTS.find(x=>x[0]===part),tier=(c.m.type==='boat'||c.m.type==='plane')?clamp(c.m.val/20000,8,4000):clamp(c.m.val/6000,.6,8);
@@ -1330,12 +1338,13 @@ function dealSend(txt){
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='dealin'){e.preventDefault();const v=e.target.value;e.target.value='';dealSend(v)}});
 function dealClose(){const el=$('deal');el.hidden=true;el.innerHTML=''}
 function repair(c,part){
-  const cost=repairCost(c,part);
+  const cost=laborCost(c,part);
   if(c.cond[part]>=92)return toast('Тут и так всё хорошо.');
+  if(!(c.pp&&c.pp[part]))return toast('Сначала купи запчасть в магазине.');
   if(G.energy<1)return toast('Нет действий. Заверши день.');
   if(G.cash<cost)return toast('Не хватает денег.');
-  spend(1);G.cash-=cost;c.invest+=cost;c.cond[part]=92;c.k[part]=true;
-  msg='Починено: '+PARTS.find(p=>p[0]===part)[1].toLowerCase()+' за '+money(cost)+'.';sfx.fix();
+  spend(1);G.cash-=cost;c.invest+=cost;c.cond[part]=92;c.k[part]=true;delete c.pp[part];
+  msg='Установлено: '+PARTS.find(p=>p[0]===part)[1].toLowerCase()+', работа '+money(cost)+'. Починено.';sfx.fix();
 }
 function wash(c){
   if(c.clean)return toast('Машина уже вымыта.');
@@ -1428,9 +1437,23 @@ function nextDay(){
   fillMarket();
   partnerScout();
   dayEvent();
+  breakdowns();
+  if((G.day-1)%30===0){const s=SEAS[seasonIx()];addLog('Наступила '+s.n.toLowerCase()+' '+s.e+'. '+seasonLine().split(' · ').slice(2).join('. ')+'.','g')}
   const nw=netWorth();
   if(nw>=G.goal){const g=G.goal;G.goal=Math.round(g*1.6/1000)*1000;addLog('Капитал '+money(g)+'! Следующая цель: '+money(G.goal)+'.','g');setTimeout(()=>{toast('Цель достигнута: '+money(g));sfx.win()},300)}
   save();
+}
+const BRK={engine:['Прогорела прокладка ГБЦ','Масло течёт из-под клапанной крышки','Перегрев двигателя: ушёл тосол','Загорелся check engine: пропуски зажигания'],trans:['Выгорело сцепление','Гудят подшипники КПП','Пинки при переключении передач'],body:['Пошла ржавчина на порогах','Отвалился кусок бампера','Помялась дверь на стоянке'],elec:['Сел аккумулятор','Генератор не заряжает','Перегорела проводка в багажнике'],int:['Порвалась обивка сиденья','Потекла крыша: сырость в салоне','Сломался замок двери']};
+function breakdowns(){
+  for(const c of G.cars){
+    if(c.moving)continue;const ty=c.m.type;if(ty==='boat'||ty==='plane')continue;
+    const risk=.012+Math.min(.03,Math.max(0,YEAR-c.year)*.0012)+Math.min(.02,(c.km||0)/1e7);
+    if(Math.random()>risk)continue;
+    const ps=PARTS.filter(p=>c.cond[p[0]]>25);if(!ps.length)continue;
+    const p=pick(ps),drop=ri(8,22);
+    c.cond[p[0]]=Math.max(10,c.cond[p[0]]-drop);c.k[p[0]]=true;
+    addLog(title(c)+': '+pick(BRK[p[0]])+'. Состояние −'+drop+'.','r');
+  }
 }
 function dayEvent(){
   if(Math.random()>.28)return;
@@ -1955,6 +1978,8 @@ function drawCarBody(x,c,W,H){
   const pts=[...s.pre,...s.cab,...s.post];
   const px0=pts[0][0],nx=s.post[s.post.length-1][0],ty=suv?84:88;
   const body=()=>crispPath(x,pts,13);
+  // depth: far side of the body
+  x.save();x.translate(-4,-3);body();x.fillStyle=shade(col,-.74);x.fill();x.restore();
   // paint
   const g=x.createLinearGradient(0,43,0,106);
   g.addColorStop(0,shade(col,.42));g.addColorStop(.26,shade(col,.14));g.addColorStop(.5,col);g.addColorStop(.68,shade(col,-.2));g.addColorStop(.84,shade(col,-.5));g.addColorStop(1,shade(col,-.72));
@@ -2393,7 +2418,7 @@ const pc=x=>((x-1)*100>=0?'+':'')+Math.round((x-1)*100)+'%';
 function cityBar(){
   const ct=CITY[mcity];
   return '<div class="fils">'+CITY_IDS.map(k=>'<button class="fil'+(mcity===k?' on':'')+(cityOpen(k)?'':' lock')+'" data-a="mcity" data-k="'+k+'" type="button">'+CITY[k].name+(cityOpen(k)?'':' · закрыт')+'</button>').join('')+'</div>'+
-  '<div class="sub" style="margin-bottom:10px">'+ct.desc+(mcity!=='kyiv'?' Цены продавцов '+pc(ct.buy)+', покупатели платят '+pc(ct.sell)+'.':'')+'</div>';
+  '<div class="sub" style="margin-bottom:10px">'+seasonLine()+'<br>'+ct.desc+(mcity!=='kyiv'?' Цены продавцов '+pc(ct.buy)+', покупатели платят '+pc(ct.sell)+'.':'')+'</div>';
 }
 function lockedHtml(k){
   const ct=CITY[k];
@@ -2421,7 +2446,10 @@ function partsHtml(c,garage){
     const k=c.k[p[0]],v=c.cond[p[0]];
     const mt=k?'<div class="meter"><i style="width:'+v+'%;background:'+barCol(v)+'"></i></div>':'<div class="meter unk"></div>';
     let right=k?'<span>'+v+'</span>':'<span style="color:var(--mut)">?</span>';
-    if(garage&&k&&v<92){const cost=repairCost(c,p[0]);right='<button class="btn" data-a="repair" data-id="'+c.id+'" data-part="'+p[0]+'">Чинить '+money(cost)+'</button>'}
+    if(garage&&k&&v<92){
+      if(c.pp&&c.pp[p[0]])right='<button class="btn pri" data-a="repair" data-id="'+c.id+'" data-part="'+p[0]+'">Поставить '+money(laborCost(c,p[0]))+'</button>';
+      else right='<button class="btn" data-a="buypart" data-id="'+c.id+'" data-part="'+p[0]+'">Купить деталь '+money(partPrice(c,p[0]))+'</button>';
+    }
     else if(garage&&k)right='<span style="color:var(--green)">ОК</span>';
     return '<div class="part"><span>'+p[1]+'</span>'+mt+right+'</div>';
   }).join('');
@@ -2647,6 +2675,7 @@ document.addEventListener('click',e=>{
     case 'dealsend':{const i=$('dealin');if(i){const v=i.value;i.value='';dealSend(v)}break}
     case 'dealchip':dealSend(t.dataset.t);break;
     case 'repair':if(c){repair(c,t.dataset.part);render()}break;
+    case 'buypart':if(c){buyPart(c,t.dataset.part);render()}break;
     case 'wash':if(c){wash(c);render()}break;
     case 'list':if(c){listCar(c,+$('pr').value,$('hon')&&$('hon').checked);render()}break;
     case 'unlist':if(c){unlist(c);render()}break;
@@ -2712,7 +2741,7 @@ document.addEventListener('input',e=>{
 const NET={shb:{},shSeen:{},shT0:0,db:null,user:null,uid:null,prof:null,profiles:{},friends:[],loans:[],sales:[],gifts:[],err:'',msg:'',open:false,dirty:false,lastPush:'',timer:0,pend:0,found:null};
 const SOC=new Set(['avdel','eye','pwset','pwdel','pwskip','vgar','vgx','raceadd','rok','rno','rcancel','bidc','aucadd','rsort','fbtab','fblogin','fbreg','fbout','oretry','gok','gno','gcancel','addfok','addfx','ologin','ologout','oexport','oimport','opass','osendm','osendc','orecv','ocopy','oclose','gcash','gcar','oacc','ofadd','ofdel','ogcash','ogcar','oloan','orepay','obuy','soc','socx','acc','addf','fok','fno','fdel','askloan','lgive','lno','lcancel','lrepay','lforgive','buyc','cancelsale','fsell']);
 let NETDONE={};
-const nickOf=u=>{const p=NET.profiles[u];return p&&p.nick?p.nick:'Игрок'};
+const nickOf=u=>{const p=NET.profiles[u];return p&&p.nick?(p.bd?p.bd+' ':'')+p.nick:'Игрок'};
 const unameOf=u=>{const p=NET.profiles[u];return p&&p.username?p.username:''};
 function myFriendIds(){return NET.friends.filter(f=>f.status==='accepted').map(f=>f.users.find(u=>u!==NET.uid))}
 function socialNet(){
@@ -3047,7 +3076,41 @@ function netNotify(){
   }
 }
 /* ---- account ---- */
-function profileData(username,nick){return{username,nick,worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:G.tt.f,t:Date.now()}}
+const COS_B=[['🔥','Огонь',20000],['⭐','Звезда',100000],['💎','Бриллиант',1e6],['👑','Корона',5e7],['🚀','Ракета',1e9]];
+const COS_F=[['#cd7f32','Бронза',50000],['#c0c8d4','Серебро',5e5],['#ffd166','Золото',1e7],['#33d6ff','Неон',5e8]];
+const cosS=()=>{if(!G.cos)G.cos={own:[],bd:'',fr:''};return G.cos};
+const clubS=()=>{if(!G.club)G.club={name:'',cc:0};return G.club};
+const profExtra=()=>({bd:cosS().bd||'',fr:cosS().fr||'',cl:clubS().name||'',cc:Math.round(clubS().cc||0)});
+function clubStats(name){let n=0,w=0,k=0;for(const q of Object.values(NET.profiles||{}))if(q&&q.cl===name){n++;w+=+q.worth||0;k+=+q.cc||0}return{n,w,k}}
+const clubLevel=k=>k>=5e6?3:k>=5e5?2:k>=5e4?1:0;
+const clubDisc=()=>{try{const n=clubS().name;if(!n)return 0;return [0,.05,.1,.15][clubLevel(clubStats(n).k)]}catch(e){return 0}};
+async function pushExtra(){const e=profExtra();try{if(NET.prof&&NET.db){await NET.db.doc('profiles/'+NET.uid).update(e);Object.assign(NET.prof,e);if(NET.profiles[NET.uid])Object.assign(NET.profiles[NET.uid],e)}}catch(err){toast('Нет связи с базой')}save()}
+function clubHtml(){
+  const cs=clubS(),me=NET.uid,cos=cosS();
+  const names={};for(const q of Object.values(NET.profiles||{}))if(q&&q.cl)names[q.cl]=1;
+  const list=Object.keys(names).map(n=>({n,...clubStats(n)})).sort((a,b)=>b.w-a.w);
+  let h='<h2>Клуб перекупов</h2>';
+  if(cs.name){
+    const st=clubStats(cs.name),lv=clubLevel(st.k),nx=[5e4,5e5,5e6][lv];
+    h+='<div class="frow"><div class="ct"><b>'+esc(cs.name)+'</b><span class="tag g">ур. '+lv+'</span></div><div class="sub">Игроков: '+st.n+' · капитал клуба '+money(st.w)+' · общая касса '+money(st.k)+(lv<3?' (до ур. '+(lv+1)+': '+money(nx)+')':'')+'. Скидка на запчасти для клуба: '+Math.round([0,5,10,15][lv])+'%.</div>'+
+      '<div class="r3" style="grid-template-columns:2fr 1fr;margin-top:8px"><input id="cldn" class="inp" type="number" min="1" placeholder="Взнос в кассу, $"><button class="btn pri" data-a="cldon">Внести</button></div>'+
+      '<div style="margin-top:8px"><button class="btn dng" data-a="clleave">Выйти из клуба</button></div></div>';
+  }else{
+    h+='<div class="sub" style="margin-bottom:8px">Вступи в клуб или создай свой. У клуба общий рейтинг и общая касса: чем больше взносов, тем выше скидка на запчасти.</div>'+
+      '<div class="r3" style="grid-template-columns:2fr 1fr;margin-bottom:8px"><input id="clname" class="inp" maxlength="16" placeholder="Название нового клуба"><button class="btn pri" data-a="clnew">Создать</button></div>';
+  }
+  if(list.length){
+    h+='<div class="log">'+list.slice(0,8).map((c,i)=>'<div class="'+(c.n===cs.name?'a':'')+'"><b>'+(i+1)+'.</b> '+esc(c.n)+' · игроков '+c.n+' · капитал '+money(c.w)+' · касса '+money(c.k)+'</div>').join('')+'</div>';
+  }else h+='<div class="empty">Клубов пока нет. Создай первый.</div>';
+  if(!cs.name&&list.length)h+='<div class="acts" style="margin-top:8px">'+list.slice(0,8).map(c=>'<button class="btn" data-a="cljoin" data-n="'+esc(c.n)+'">Вступить: '+esc(c.n)+'</button>').join('')+'</div>';
+  h+='<h2>Рамки и значки</h2><div class="sub" style="margin-bottom:8px">Видны всем в таблице лидеров рядом с ником.</div>';
+  const own=cos.own||[];
+  h+='<div class="acts">'+COS_B.map((b,i)=>{const id='b'+i,has=own.includes(id),on=cos.bd===b[0];return '<button class="btn'+(on?' pri':'')+'" data-a="'+(has?'cosuse':'cosbuy')+'" data-t="b" data-i="'+i+'">'+b[0]+' '+b[1]+'<small>'+(has?(on?'надет':'надеть'):money(b[2]))+'</small></button>'}).join('')+'</div>';
+  h+='<div class="acts" style="margin-top:8px">'+COS_F.map((f,i)=>{const id='f'+i,has=own.includes(id),on=cos.fr===f[0];return '<button class="btn'+(on?' pri':'')+'" data-a="'+(has?'cosuse':'cosbuy')+'" data-t="f" data-i="'+i+'" style="border-color:'+f[0]+'">'+f[1]+'<small>'+(has?(on?'надета':'надеть'):money(f[2]))+'</small></button>'}).join('')+'</div>';
+  if(cos.bd||cos.fr)h+='<div style="margin-top:8px"><button class="btn" data-a="cosoff">Снять всё</button></div>';
+  return h;
+}
+function profileData(username,nick){return Object.assign({username,nick,worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:G.tt.f,t:Date.now()},profExtra())}
 async function createAccount(username,nick,ph){
   username=(username||'').toLowerCase().trim();nick=(nick||'').trim();
   if(!/^[a-z0-9_]{3,16}$/.test(username))throw new Error('Логин: от 3 до 16 символов, латиница, цифры и _.');
@@ -3641,7 +3704,7 @@ async function pushNow(){
       const gj=JSON.stringify({name:g.name,theme:g.theme,items:its,cars:cs});
       if(gj!==NET.lastGar&&gj.length<200000){NET.lastGar=gj;await NET.db.doc('locks/garage_'+NET.uid).set({t:Date.now(),json:gj})}
     }catch(e){}
-    if(NET.prof)await NET.db.doc('profiles/'+NET.uid).update({worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:G.tt.f,t:Date.now()});
+    if(NET.prof)await NET.db.doc('profiles/'+NET.uid).update(Object.assign({worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:G.tt.f,t:Date.now()},profExtra()));
   }catch(e){}
 }
 async function cloudLoad(){
@@ -3756,8 +3819,9 @@ function socHtml(){
   const rs=NET.rsort==='rep'?'rep':'w';
   const rows=[{u:me,w:Math.round(netWorth()),rep:Math.round(G.rep),d:G.day,n:p.nick}].concat(fids.map(u=>{const q=NET.profiles[u]||{};return {u,w:q.worth||0,rep:q.rep||0,d:q.day||0,n:nickOf(u)}})).sort((x,y)=>y[rs]-x[rs]);
   h+='<h2>Рейтинг друзей</h2><div class="r3" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn'+(rs==='w'?' pri':'')+'" data-a="rsort" data-s="w">По капиталу</button><button class="btn'+(rs==='rep'?' pri':'')+'" data-a="rsort" data-s="rep">По репутации</button></div><div class="log">'+rows.map((r,i)=>'<div class="'+(r.u===me?'a':'')+'"><b>'+(i+1)+'.</b> '+esc(r.n)+(r.u===me?' (ты)':'')+' · '+money(r.w)+' · реп. '+r.rep+' · день '+r.d+'</div>').join('')+'</div>';
-  const top=Object.entries(NET.profiles||{}).map(([u,q])=>({u,w:+q.worth||0,n:q.nick||'?',d:q.day||0})).filter(x=>x.u!==me).concat([{u:me,w:Math.round(netWorth()),n:p.nick,d:G.day}]).sort((a,b)=>b.w-a.w).slice(0,10);
-  h+='<h2>Топ-10 всех игроков</h2>'+top.map((x,i)=>'<div class="frow"'+(x.u===me?' style="outline:2px solid var(--blue);border-radius:14px"':'')+'><div class="ct"><b>'+(i+1)+'. '+esc(x.n)+(x.u===me?' (ты)':'')+'</b><span class="tag">'+money(x.w)+'</span></div><div class="sub">День '+x.d+'</div></div>').join('');
+  const top=Object.entries(NET.profiles||{}).map(([u,q])=>({u,w:+q.worth||0,n:(q.bd?q.bd+' ':'')+(q.nick||'?'),d:q.day||0,fr:q.fr||'',cl:q.cl||''})).filter(x=>x.u!==me).concat([{u:me,w:Math.round(netWorth()),n:(cosS().bd?cosS().bd+' ':'')+p.nick,d:G.day,fr:cosS().fr||'',cl:clubS().name||''}]).sort((a,b)=>b.w-a.w).slice(0,10);
+  h+='<h2>Топ-10 всех игроков</h2>'+top.map((x,i)=>'<div class="frow"'+(x.fr?' style="outline:2px solid '+x.fr+';border-radius:14px"':x.u===me?' style="outline:2px solid var(--blue);border-radius:14px"':'')+'><div class="ct"><b>'+(i+1)+'. '+esc(x.n)+(x.u===me?' (ты)':'')+'</b><span class="tag">'+money(x.w)+'</span></div><div class="sub">День '+x.d+(x.cl?' · клуб «'+esc(x.cl)+'»':'')+'</div></div>').join('');
+  h+=clubHtml();
   return h;
 }
 function socRender(force){
@@ -3817,6 +3881,13 @@ async function socAct(a,t){
     else if(a==='bidc'){await aucBid(d.sid);toast('Ставка принята')}
     else if(a==='aucadd'){const c=findCar(+d.id);if(c){await auctionCreate(c,+$('pr').value,+d.m);toast('Аукцион начался')}}
     else if(a==='rsort')NET.rsort=d.s;
+    else if(a==='clnew'){const n=($('clname').value||'').trim().slice(0,16);if(n.length<3)throw new Error('Название клуба: от 3 символов.');if(!NET.prof)throw new Error('Сначала войди в аккаунт.');clubS().name=n;clubS().cc=0;await pushExtra();toast('Клуб создан')}
+    else if(a==='cljoin'){if(!NET.prof)throw new Error('Сначала войди в аккаунт.');clubS().name=d.n;clubS().cc=0;await pushExtra();toast('Ты в клубе «'+d.n+'»')}
+    else if(a==='clleave'){clubS().name='';clubS().cc=0;await pushExtra();toast('Ты вышел из клуба')}
+    else if(a==='cldon'){const n=Math.floor(+$('cldn').value);if(!(n>0))throw new Error('Введи сумму взноса.');if(n>G.cash)throw new Error('Не хватает денег.');G.cash-=n;clubS().cc=(clubS().cc||0)+n;await pushExtra();toast('Взнос внесён: '+money(n))}
+    else if(a==='cosbuy'){const b=d.t==='b'?COS_B[+d.i]:COS_F[+d.i],id=d.t+d.i;if(G.cash<b[2])throw new Error('Не хватает денег.');G.cash-=b[2];cosS().own.push(id);if(d.t==='b')cosS().bd=b[0];else cosS().fr=b[0];await pushExtra();toast('Куплено')}
+    else if(a==='cosuse'){const b=d.t==='b'?COS_B[+d.i]:COS_F[+d.i];if(d.t==='b')cosS().bd=b[0];else cosS().fr=b[0];await pushExtra()}
+    else if(a==='cosoff'){cosS().bd='';cosS().fr='';await pushExtra()}
     else if(a==='avdel'){await NET.db.doc('profiles/'+NET.uid).update({av:''});NET.prof.av='';if(NET.profiles[NET.uid])NET.profiles[NET.uid].av='';toast('Фото убрано')}
     else if(a==='pwset'){
       const pw=($('pwN')||{}).value||'';
@@ -3863,8 +3934,3 @@ netInit();
  document.getElementById('instX').onclick=function(){b.hidden=true};
 })();
 </script>
-
-
-
-<script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
-</body></html>
