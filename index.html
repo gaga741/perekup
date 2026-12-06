@@ -1883,7 +1883,7 @@ function drawOther(x,c,W,H){
   const t=c.m.type,o=mkOC(W,H);
   if(t==='moto'){
     const gy=122;bgStudio(x,W,H,gy-16);drawMoto(o,c,gy);if(known(c,'engine')&&c.cond.engine<40)smoke(o,rng(c.id*5+2),178,60,c.cond.engine<22);
-    mirror(x,W,H,gy,.3,'rgba(14,15,19,.9)');pool(x,gy,150,10,.7);x.drawImage(OC,0,0,W,H);return;
+    mirror(x,W,H,gy,.3,'rgba(14,15,19,.9)');pool(x,gy,150,10,.7);deep(x,W,H);x.drawImage(OC,0,0,W,H);return;
   }
   if(t==='boat'){
     const sub=c.m.sub||'yacht',hz=86,car=/Авианосец/.test(c.m.name||''),wl={sub:104,war:car?110:108,sail:109,cargo:110,tanker:110,cruise:108,tug:108}[sub]||106;
@@ -1892,15 +1892,18 @@ function drawOther(x,c,W,H){
     mirror(x,W,H,wl,.4,null);
     x.fillStyle=vg(x,wl,H,[[0,'rgba(10,33,51,.15)'],[1,'rgba(10,33,51,.75)']]);x.fillRect(0,wl,W,H-wl);
     ripples(x,W,wl,H,c.id);
-    x.save();x.beginPath();x.rect(0,0,W,wl);x.clip();x.drawImage(OC,0,0,W,H);x.restore();
+    x.save();x.beginPath();x.rect(0,0,W,wl);x.clip();deep(x,W,H);x.drawImage(OC,0,0,W,H);x.restore();
     foam(x,ext[0],ext[1],wl);return;
   }
   const sub=c.m.sub||'prop',gy={prop:125,fighter:122,airliner:122,bizjet:122}[sub]||122;
   bgApron(x,W,H,110,c);drawPlane(o,c,sub);if(known(c,'engine')&&c.cond.engine<40)smoke(o,rng(c.id*5+3),250,64,c.cond.engine<22);
-  mirror(x,W,H,gy,.22,'rgba(20,22,28,.9)');pool(x,gy,150,9,.75);x.drawImage(OC,0,0,W,H);
+  mirror(x,W,H,gy,.22,'rgba(20,22,28,.9)');pool(x,gy,150,9,.75);deep(x,W,H);x.drawImage(OC,0,0,W,H);
 }
 
 let OC=null;
+function deep(x,W,H){
+  try{for(let i=6;i>=1;i--){x.save();x.filter='brightness('+(0.14+0.05*(6-i))+') saturate(1.2)';x.globalAlpha=.96;x.drawImage(OC,-i*.75,-i*.5,W,H);x.restore()}x.filter='none'}catch(e){}
+}
 function crispPath(x,pts,R){
   const n=pts.length;
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -1978,8 +1981,6 @@ function drawCarBody(x,c,W,H){
   const pts=[...s.pre,...s.cab,...s.post];
   const px0=pts[0][0],nx=s.post[s.post.length-1][0],ty=suv?84:88;
   const body=()=>crispPath(x,pts,13);
-  // depth: far side of the body
-  x.save();x.translate(-4,-3);body();x.fillStyle=shade(col,-.74);x.fill();x.restore();
   // paint
   const g=x.createLinearGradient(0,43,0,106);
   g.addColorStop(0,shade(col,.42));g.addColorStop(.26,shade(col,.14));g.addColorStop(.5,col);g.addColorStop(.68,shade(col,-.2));g.addColorStop(.84,shade(col,-.5));g.addColorStop(1,shade(col,-.72));
@@ -2093,7 +2094,7 @@ function drawArt(cv,c){
   const sh=x.createRadialGradient(160,gy,0,160,gy,160);sh.addColorStop(0,'rgba(0,0,0,.7)');sh.addColorStop(1,'rgba(0,0,0,0)');
   x.save();x.translate(0,gy);x.scale(1,.07);x.translate(0,-gy);x.fillStyle=sh;x.beginPath();x.arc(160,gy,160,0,7);x.fill();x.restore();
   puddles(x,c,gy,SH[t].post[SH[t].post.length-1][0]);
-  x.drawImage(OC,0,0,W,H);
+  deep(x,W,H);x.drawImage(OC,0,0,W,H);
 }
 
 
@@ -2522,6 +2523,7 @@ function viewHtml(){
     if(!G.cars.length&&G.market.length&&G.cash<Math.min(...G.market.map(x=>askOf(x))))h+='<div class="offer" style="margin-bottom:12px"><div><b>Ты на мели.</b> Денег не хватит даже на самую дешёвую тачку.</div><button class="btn pri" data-a="loan">Занять $1 500 у дяди</button></div>';
     h+='<h2>Гараж · '+G.cars.length+'/'+cap()+' мест'+(G.salon?' · '+SALON[G.salon].name:'')+'</h2>';
     h+=G.cars.length?'<div class="grid">'+G.cars.map(c=>cardHtml(c,true)).join('')+'</div>':'<div class="empty">Гараж пуст. Загляни на рынок и найди тачку дешевле её цены.</div>';
+    h+=partsShopHtml();
     h+=robHtml();
     h+='<div style="margin-top:14px"><button class="btn" data-a="slot"'+(G.slots>=8?' disabled':'')+'>Арендовать ещё место <small>'+money(1500)+' · стоянка $5/день за машину</small></button></div>';
     h+=collHtml();
@@ -2537,6 +2539,19 @@ function viewHtml(){
   h+='<h2>Журнал</h2><div class="log">'+G.log.map(l=>'<div class="'+l.c+'"><span class="sub">День '+l.d+'</span><br>'+esc(l.t)+'</div>').join('')+'</div>';
   h+='<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn dng" data-a="restart">'+(restartArm?'Точно начать заново?':'Новая игра')+'</button></div>';
   return h;
+}
+function partsShopHtml(){
+  let rows='',n=0;
+  for(const c of G.cars){
+    for(const p of PARTS){
+      const k=p[0];if(!c.k[k]||c.cond[k]>=92)continue;n++;
+      const has=c.pp&&c.pp[k];
+      rows+='<div class="frow"><div class="ct"><b>'+esc(title(c))+'</b><span class="tag">'+p[1]+' '+c.cond[k]+'</span></div><div class="sub">'+PARTN[k]+'</div>'+
+        (has?'<button class="btn pri" data-a="repair" data-id="'+c.id+'" data-part="'+k+'">Поставить · работа '+money(laborCost(c,k))+'</button>'
+            :'<button class="btn" data-a="buypart" data-id="'+c.id+'" data-part="'+k+'">Купить деталь '+money(partPrice(c,k))+'</button>')+'</div>';
+    }
+  }
+  return '<h2>Магазин запчастей 🔧</h2>'+(n?rows:'<div class="empty">Тут продаются детали для ремонта. Когда в твоей машине найдётся поломка (проверь её в карточке), она появится здесь.</div>');
 }
 function sheetHtml(c){
   if(G.imp.includes(c))return impSheet(c);
