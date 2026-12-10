@@ -324,11 +324,11 @@ const MODELS=[
 ['Ural','Gear Up','moto',2012,2022,9500,2016,.45],['Honda','Africa Twin','moto',2016,2023,10500,2018,.85],['Harley-Davidson','Fat Boy','moto',2000,2022,14500,2010,.6],['BMW','R1250GS','moto',2019,2024,17500,2021,.8],
 ['BMW','S1000RR','moto',2010,2023,17500,2016,.7],['MV Agusta','F4','moto',2004,2020,18500,2012,.45],['Indian','Chief','moto',2014,2023,16500,2018,.6],['Honda','Gold Wing','moto',2010,2023,21000,2016,.85],
 ['Harley-Davidson','Street Glide','moto',2012,2023,21000,2018,.65],['Ducati','Streetfighter V4','moto',2020,2024,22000,2021,.6],['Ducati','Panigale V4','moto',2018,2024,24500,2020,.6],['Kawasaki','Ninja H2R','moto',2015,2022,55000,2018,.55],
-['Riva','Aquarama','boat',1962,1996,2000000,1979,0.5,'yacht'],
-['Ferretti','500','boat',2010,2023,2100000,2017,0.6,'yacht'],
+['Riva','Aquarama','boat',1962,1996,1200000,1979,0.5,'yacht'],
+['Ferretti','500','boat',2010,2023,1600000,2017,0.6,'yacht'],
 ['Princess','V65','boat',2012,2023,2200000,2018,0.6,'yacht'],
 ['Sunseeker','Predator 74','boat',2012,2023,2400000,2018,0.6,'yacht'],
-['Азов','Буксир-спасатель','boat',1975,2015,2300000,1995,0.5,'tug'],
+['Азов','Буксир-спасатель','boat',1975,2015,1200000,1995,0.5,'tug'],
 ['Wally','Wallypower 80','boat',2010,2022,2800000,2016,0.6,'yacht'],
 ['Azimut','68','boat',2012,2023,3200000,2018,0.6,'yacht'],
 ['Oyster','885 Парусная яхта','boat',2012,2023,6500000,2018,0.7,'sail'],
@@ -358,7 +358,7 @@ const MODELS=[
 ['Атомный','Ледокол «Арктика»','boat',2007,2024,800000000,2016,0.7,'tug'],
 ['Queen Mary 2','Круизный лайнер','boat',2004,2023,900000000,2014,0.7,'cruise'],
 ['Icon of the Seas','Круизный лайнер','boat',2022,2024,2000000000,2023,0.8,'cruise'],
-['Антонов','Ан-2','plane',1955,1990,2000000,1973,0.7,'prop'],
+['Антонов','Ан-2','plane',1955,1990,250000,1973,0.7,'prop'],
 ['Pilatus','PC-12','plane',2000,2023,2200000,2012,0.9,'prop'],
 ['Douglas','DC-3','plane',1938,1950,3000000,1944,0.5,'prop'],
 ['P-51','Mustang','plane',1943,1945,3200000,1944,0.45,'prop'],
@@ -391,14 +391,14 @@ const MODELS=[
 ['Boeing','777-300ER','plane',2005,2024,340000000,2015,0.85,'airliner'],
 ['Boeing','747-8','plane',2011,2024,418000000,2018,0.8,'airliner'],
 ['Airbus','A380-800','plane',2008,2022,445000000,2015,0.8,'airliner'],
-['Wright','Flyer (реплика)','plane',2003,2010,2000000,2007,0.5,'prop'],
-['Fokker','Dr.I (реплика)','plane',2005,2015,2200000,2010,0.45,'prop'],
-['Sopwith','Camel','plane',1917,1918,3000000,1918,0.35,'prop'],
+['Wright','Flyer (реплика)','plane',2003,2010,150000,2007,0.5,'prop'],
+['Fokker','Dr.I (реплика)','plane',2005,2015,250000,2010,0.45,'prop'],
+['Sopwith','Camel','plane',1917,1918,1200000,1918,0.35,'prop'],
 ['Junkers','Ju 52','plane',1932,1945,4000000,1939,0.4,'prop'],
 ['Consolidated','PBY Catalina','plane',1938,1945,4200000,1942,0.4,'prop'],
 ['Cessna','Caravan Amphibian','plane',2005,2023,3000000,2014,0.85,'prop'],
-['Mikoyan','МиГ-21','plane',1960,1985,2500000,1973,0.6,'fighter'],
-['Mikoyan','МиГ-15','plane',1950,1960,3000000,1955,0.45,'fighter'],
+['Mikoyan','МиГ-21','plane',1960,1985,450000,1973,0.6,'fighter'],
+['Mikoyan','МиГ-15','plane',1950,1960,600000,1955,0.45,'fighter'],
 ['Lockheed','Constellation','plane',1946,1958,9000000,1952,0.4,'airliner'],
 ['Boeing','707','plane',1958,1990,22000000,1974,0.5,'airliner'],
 ['Mikoyan','МиГ-29','plane',1983,2020,15000000,2002,0.7,'fighter'],
@@ -418,9 +418,10 @@ const MODELS=[
 ['Антонов','Ан-124 Руслан','plane',1985,2020,400000000,2003,0.7,'airliner'],
 ['Антонов','Ан-225 Мрия','plane',1988,2021,500000000,2005,0.6,'airliner'],
 ['Northrop','B-2 Spirit','plane',1997,2024,2100000000,2011,0.85,'fighter'],
-['Viking','Драккар (реплика)','boat',2005,2020,2100000,2013,0.5,'sail'],
+['Sherman','M4A3','plane',1942,1945,350000,1944,0.4,'tank'],['СССР','Т-34-85','plane',1944,1958,300000,1950,0.4,'tank'],['Panzer','Pz.IV','plane',1936,1945,2000000,1942,0.35,'tank'],['Tiger','I','plane',1942,1945,6500000,1944,0.3,'tank'],['УВЗ','Т-55','plane',1958,1980,80000,1970,0.55,'tank'],['УВЗ','Т-72','plane',1973,2020,250000,1990,0.7,'tank'],['Харьков','Т-84 Оплот','plane',2000,2024,3500000,2012,0.75,'tank'],['УВЗ','Т-90М','plane',2015,2024,4500000,2020,0.8,'tank'],['Abrams','M1A2','plane',1992,2024,8900000,2010,0.85,'tank'],['Challenger','2','plane',1998,2024,7000000,2012,0.8,'tank'],['Merkava','Mk.4','plane',2004,2024,6000000,2014,0.8,'tank'],['Leopard','2A7','plane',2010,2024,14000000,2018,0.85,'tank'],
+['Viking','Драккар (реплика)','boat',2005,2020,600000,2013,0.5,'sail'],
 ['Mayflower','II (реплика)','boat',1957,2020,2500000,1989,0.4,'sail'],
-['Баржа','Речная баржа','boat',1980,2020,2000000,2000,0.5,'tug'],
+['Баржа','Речная баржа','boat',1980,2020,350000,2000,0.5,'tug'],
 ['Земснаряд','Dredger','boat',1990,2020,12000000,2005,0.6,'tug'],
 ['Патрульный','Катер ВМС','boat',1990,2022,8000000,2006,0.7,'war'],
 ['Ракетный','Катер «Молния»','boat',1985,2015,20000000,2000,0.65,'war'],
@@ -572,7 +573,7 @@ function processOrders(){
     const base='Приехал '+title(c)+'.';let t=base;
     if(Math.random()<ip.dmg){c.cond.body=Math.max(8,c.cond.body-ri(14,32));c.k.body=true;t+=' В пути помят кузов.'}
     if(Math.random()<ip.cust){c.docs='customs';t+=' Проблема с растаможкой.'}
-    G.orders=G.orders.filter(x=>x!==o);c.bought=o.total;c.invest=0;c.imported=o.origin;G.cars.push(c);
+    G.orders=G.orders.filter(x=>x!==o);c.bought=o.total;c.invest=0;c.imported=o.origin;c.reg=false;G.cars.push(c);
     addLog(t,t===base?'g':'r');toast(t);sfx.buy();
   }
 }
@@ -903,6 +904,24 @@ function chatOffer(o){
   const c=G.cars.find(x=>x.id===o.cid),t=c?title(c):'машину';
   const T=['Здравствуйте! '+t+' ещё продаётся? Готов взять за '+money(o.price)+'.','Привет, по '+t+' актуально? Дам '+money(o.price)+', забираю сегодня.','Добрый день. Увидел объявление про '+t+'. Мой вариант: '+money(o.price)+'.'];
   chatAdd('b',o,pick(T));
+  if(o.req&&!o.reqSent){o.reqSent=1;chatAdd('b',o,o.req.t==='disc'?'Вижу мелкие дефекты. Скиньте '+o.req.pct+'%, и забираю.':'Пришлю своего мастера на осмотр, хорошо?')}
+}
+function resolveReq(o,yes){
+  const c=G.cars.find(x=>x.id===o.cid);if(!c||!o.req)return;
+  const q=o.req;chatAdd('m',o,yes?(q.t==='disc'?'Хорошо, скину.':'Приезжайте, пусть смотрит.'):(q.t==='disc'?'Цена нормальная, не скину.':'Нет, без осмотра.'));
+  const leave=t=>{G.offers=G.offers.filter(x=>x!==o);chatAdd('b',o,t)};
+  if(q.t==='disc'){
+    if(yes){o.price=Math.round(o.price*(1-q.pct/100)/10)*10;o.req=null;chatAdd('b',o,'Отлично, по рукам: '+money(o.price)+'.')}
+    else if(Math.random()<.45)leave('Тогда не интересно, пойду дальше.');
+    else{o.req=null;chatAdd('b',o,'Ладно, беру за '+money(o.price)+'.')}
+  }else{
+    if(!yes){if(Math.random()<.5)leave('Без осмотра не рискну. Всего хорошего.');else{o.req=null;chatAdd('b',o,'Ладно, беру на доверии за '+money(o.price)+'.')}return}
+    const bad=defects(c)>0&&!(c.listed&&c.listed.honest);
+    if(bad){
+      if(Math.random()<.3)leave('Мастер нашёл слишком много проблем. Отказываюсь.');
+      else{o.price=Math.round(o.price*(1-rnd(.08,.18))/10)*10;o.req=null;chatAdd('b',o,'Мастер нашёл проблемы. Могу дать '+money(o.price)+'.')}
+    }else{o.req=null;chatAdd('b',o,'Мастер ничего не нашёл. Беру за '+money(o.price)+'.')}
+  }
 }
 const NAMES=['Андрей','Сергей','Олег','Виктор','Наталья','Ирина','Максим','Дмитрий','Тарас','Игорь','Оксана','Роман'];
 const CITIES=['Киев','Харьков','Днепр','Одесса','Львов','Винница','Полтава','Житомир'];
@@ -934,16 +953,18 @@ function genCar(city){
   const cond={};for(const p of PARTS)cond[p[0]]=Math.round(clamp(base+rnd(-16,12),8,98));
   if(Math.random()<0.24)cond[pick(PARTS)[0]]=ri(12,42);
   const acc=Math.random()<0.26;if(acc)cond.body=Math.min(cond.body,ri(25,60));
-  const col=pick(COLORS);
+  const mil=model.sub==='fighter'?[['Серый','#8a909a'],['Тёмно-серый','#4f545c'],['Светло-серый','#aab0b8'],['Оливковый','#5b6340']]:(model.sub==='war'||model.sub==='sub')?[['Серый','#8d9298'],['Тёмно-серый','#6f757c']]:(model.sub==='prop'&&year<=1960)?[['Серебристый','#c4c9d0'],['Оливковый','#5b6340'],['Серый','#8a909a']]:null;
+  const col=mil?pick(mil):pick(COLORS);
   const c={id:uid++,m:model,year,km,shownKm,roll,acc,cond,color:col[1],colorName:col[0],clean:false,k:{},invest:0,bought:0,
     seller:pick(NAMES)+' · '+pick(CITIES),floor:rnd(.82,.97),patience:2,listed:null};
   const dr=Math.random();c.docs=dr<.84?'ok':dr<.89?'arrest':dr<.94?'lien':'customs';
+  c.cn=c.acc?ri(1,3):0;if(c.acc&&Math.random()<.35)c.k.acc=true;
   const vs=sellerValue(c),r=Math.random();
   const ratio=r<.32?rnd(.7,.92):r<.72?rnd(.94,1.06):rnd(1.08,1.25);
   c.ask=Math.max(500,Math.round(vs*ratio/50)*50);
   if(c.docs!=='ok')c.ask=Math.max(500,Math.round(c.ask*rnd(.75,.88)/50)*50);
   c.city=city||'kyiv';c.ask=Math.max(500,Math.round(c.ask*CITY[c.city].buy/50)*50);
-  if(model.type==='boat'||model.type==='plane')c.ask=Math.max(c.ask,Math.round(2000000*rnd(1,1.2)/50000)*50000);
+  if(model.type==='boat'||model.type==='plane')c.ask=Math.max(c.ask,Math.round(100000*rnd(1,1.2)/10000)*10000);
   c.urgent=r<.32?Math.random()<.75:Math.random()<.08;
   if(c.urgent)c.floor=rnd(.72,.85);
   c.born=G?G.day:1;
@@ -1099,8 +1120,15 @@ function genVip(){
   return c;
 }
 function fillVip(){if(!G.vipm)G.vipm=[];if(G.vipm.length>=6&&Math.random()<.25)G.vipm.shift();while(G.vipm.length<6)G.vipm.push(genVip())}
+function rbAllow(c){const rb=G.rb||0,t=c.m.type,tk=c.m.sub==='tank';if(tk)return rb>=5;if(rb===0||rb>=5)return true;if(rb===1)return t==='moto';if(rb===2)return t!=='boat'&&t!=='plane';if(rb===3)return t!=='plane';return true}
+function rbAllowM(m){const rb=G.rb||0,t=m[2],tk=m[8]==='tank';if(tk)return rb>=5;if(rb===0||rb>=5)return true;if(rb===1)return t==='moto';if(rb===2)return t!=='boat'&&t!=='plane';if(rb===3)return t!=='plane';return true}
+function rbTopUp(){
+  const rb=G.rb||0;if(rb<1||rb>4||!G.market)return;
+  const pool=MODELS.filter(rbAllowM),lists=[G.market].concat(Object.values(G.cm||{}));
+  for(const L of lists){let n=L.filter(rbAllow).length,g=0;while(n<12&&g++<14){FORCEPOOL=pool;let c;try{c=genCar()}finally{FORCEPOOL=null}if(c){L.push(c);n++}}}
+}
 function fillMarket(){
-  sharedSync();
+  sharedSync();rbTopUp();
 }
 function avgCond(c,mode){
   let s=0,w=0;
@@ -1118,9 +1146,9 @@ function valueOf(c,mode,seller){
   const kmF=clamp(1-(km-exp)/den*0.017,.72,1.2);
   let avg=avgCond(c,mode);if(seller)avg=avg*.5+80*.5;
   const cf=.35+.65*avg/100;
-  const accF=seller?1:(mode==='true'?(c.acc?.88:1):(c.k.acc&&c.acc?.88:1));
-  const v=Math.round(base*kmF*cf*accF*(c.clean?1.03:1)*(1+(typeof tuneBonus==='function'?tuneBonus(c):0))*G.idx*(G.cars.indexOf(c)>=0?seasonMul(c):1)/10)*10;
-  return (ty==='boat'||ty==='plane')?Math.max(v,2000000):v;
+  const accF=seller?1:(mode==='true'?accMul(c):(c.k.acc?accMul(c):1));
+  const v=Math.round(base*kmF*cf*accF*(c.clean?1.03:1)*(1+(typeof tuneBonus==='function'?tuneBonus(c):0))*G.idx*(G.cars.indexOf(c)>=0?seasonMul(c)*ageMul(c):1)/10)*10;
+  return (ty==='boat'||ty==='plane')?Math.max(v,100000):v;
 }
 const sellerValue=c=>valueOf(c,'true',true);
 const trueValue=c=>valueOf(c,'true');
@@ -1133,7 +1161,68 @@ function repairCost(c,part){
 }
 const PARTN={engine:'Комплект ГРМ и прокладки',trans:'Комплект сцепления',body:'Кузовные панели и краска',elec:'Генератор и проводка',int:'Обивка салона'};
 const partBase=(c,part)=>Math.round(repairCost(c,part)*.62/10)*10;
-const partPrice=(c,part)=>Math.round(partBase(c,part)*(1-clubDisc())/10)*10;
+const FX0=41.5;
+const fxNow=()=>{if(!G.fx)G.fx=FX0;return G.fx};
+const fxMul=()=>FX0/fxNow();
+const uah2usd=u=>Math.max(1,Math.ceil(u/fxNow()));
+const uahS=u=>'₴'+Math.round(u).toLocaleString('ru-RU');
+const uCost=u=>uahS(u)+' (≈'+money(uah2usd(u))+')';
+const regUah=c=>Math.round(Math.max(1500,Math.min(2e6,c.m.val*.012*FX0))/50)*50;
+const inspUah=c=>Math.round(Math.max(600,Math.min(8e5,c.m.val*.004*FX0))/50)*50;
+const svcUah=c=>Math.round(Math.max(800,Math.min(1e6,c.m.val*.006*FX0))/50)*50;
+const crashUah=()=>400;
+const regOk=c=>c.reg!==false||(c.regAt!=null&&G.day>=c.regAt);
+const inspOk=c=>c.inspAt!=null&&G.day>=c.inspAt&&G.day<=c.inspAt+180;
+const svcSet=c=>{if(c.svc==null)c.svc=G.day;return c.svc};
+const accMul=c=>c.acc?[.93,.88,.82][(c.cn||2)-1]:1;
+const ageMul=c=>{if(c.bd==null)c.bd=G.day;const y=Math.max(0,G.day-c.bd)/365,t=c.m.type,rare=c.m.vip||c.mega||c.lim||(YEAR-c.year>=30),r=rare?.05:(t==='boat'||t==='plane')?-.04:-.07;return Math.pow(1+r,y)};
+function sellDocsOk(c){
+  if(!regOk(c)){toast(c.regAt!=null?'Переоформление ещё идёт, подожди до дня '+c.regAt+'.':'Сначала переоформи машину на себя (раздел «Оформление» в карточке).');return false}
+  if(!inspOk(c)){toast(c.inspAt!=null&&G.day<c.inspAt?'Техосмотр ещё проходит, подожди до дня '+c.inspAt+'.':'Для продажи нужен техосмотр (раздел «Оформление» в карточке).');return false}
+  return true;
+}
+function regCar(c){
+  if(regOk(c))return toast('Машина уже на тебе.');
+  if(c.regAt!=null)return toast('Оформление уже идёт.');
+  const u=regUah(c),cost=uah2usd(u);
+  if(G.cash<cost)return toast('Не хватает денег: '+money(cost)+'.');
+  G.cash-=cost;c.invest+=cost;c.regAt=G.day+1;msg='Переоформление запущено: '+uCost(u)+'. Будет готово завтра.';sfx.click();
+}
+function inspCar(c){
+  if(inspOk(c))return toast('Техосмотр ещё действует.');
+  if(c.inspAt!=null&&G.day<c.inspAt)return toast('Техосмотр уже проходит.');
+  const u=inspUah(c),cost=uah2usd(u);
+  if(G.cash<cost)return toast('Не хватает денег: '+money(cost)+'.');
+  G.cash-=cost;c.invest+=cost;c.inspAt=G.day+1;msg='Техосмотр пройдёт завтра: '+uCost(u)+'. Действует 180 дней.';sfx.click();
+}
+function svcCar(c){
+  const u=svcUah(c),cost=uah2usd(u);
+  if(G.cash<cost)return toast('Не хватает денег: '+money(cost)+'.');
+  G.cash-=cost;c.invest+=cost;c.svc=G.day;msg='ТО сделано: масло, фильтры, колодки за '+uCost(u)+'. Поломки снова реже.';sfx.fix();
+}
+function crashRep(c){
+  const u=crashUah(),cost=uah2usd(u);
+  if(G.cash<cost)return toast('Не хватает денег: '+money(cost)+'.');
+  G.cash-=cost;c.k.acc=true;
+  const n=c.acc?(c.cn||2):0,sev=['лёгкая','средняя','серьёзная'][n-1];
+  msg=c.acc?'Отчёт о ДТП ('+uCost(u)+'): аварий '+n+', самая тяжёлая — '+sev+'. Цена будет ниже.':'Отчёт о ДТП ('+uCost(u)+'): аварий не найдено.';sfx.click();
+}
+function docsBlock(c){
+  svcSet(c);
+  let h='<h2 style="margin-top:14px">Оформление и ТО</h2><div class="sub" style="margin-bottom:8px">Курс '+fxNow().toFixed(2)+' ₴ за $1. Услуги в гривнах.</div>';
+  const row=(t,txt,btn)=>'<div class="frow"><div class="ct"><b>'+t+'</b></div><div class="sub">'+txt+'</div>'+(btn||'')+'</div>';
+  if(regOk(c))h+=row('Переоформление','✅ Машина оформлена на тебя.');
+  else if(c.regAt!=null)h+=row('Переоформление','⏳ Идёт, будет готово в день '+c.regAt+'.');
+  else h+=row('Переоформление','Нужно перед продажей. Займёт 1 день.','<button class="btn" data-a="regcar" data-id="'+c.id+'">Переоформить · '+uCost(regUah(c))+'</button>');
+  if(inspOk(c))h+=row('Техосмотр','✅ Действует до дня '+(c.inspAt+180)+'.');
+  else if(c.inspAt!=null&&G.day<c.inspAt)h+=row('Техосмотр','⏳ Проходит, готов в день '+c.inspAt+'.');
+  else h+=row('Техосмотр','Нужен для продажи. Займёт 1 день, действует 180 дней.','<button class="btn" data-a="inspcar" data-id="'+c.id+'">Пройти техосмотр · '+uCost(inspUah(c))+'</button>');
+  const left=c.svc+30-G.day;
+  h+=row('Обслуживание (ТО)',left>=0?'Следующее ТО через '+left+' дн.':'⚠️ Просрочено на '+(-left)+' дн. Поломки случаются чаще.','<button class="btn'+(left<0?' pri':'')+'" data-a="svccar" data-id="'+c.id+'">Масло, фильтры, колодки · '+uCost(svcUah(c))+'</button>');
+  return h;
+}
+const partMul=()=>G.cash>=20000?5:1;
+const partPrice=(c,part)=>Math.round(partBase(c,part)*(1-clubDisc())*partMul()/10)*10;
 const laborCost=(c,part)=>Math.max(10,repairCost(c,part)-partBase(c,part));
 function buyPart(c,part){
   if(c.cond[part]>=92)return toast('Тут и так всё хорошо.');
@@ -1259,7 +1348,7 @@ function buy(c){
   const ap=askOf(c);
   if(shBoughtElsewhere(c)){dropFromMarkets(c);closeSheet();return toast('Эту машину уже купил другой игрок')}
   if(G.cash<ap)return toast('Не хватает денег.');
-  shAnnounce(c,ap);G.cash-=ap;c.bought=ap;c.ask=ap;dropFromMarkets(c);G.cars.push(c);delete c.lim;
+  shAnnounce(c,ap);G.cash-=ap;c.bought=ap;c.ask=ap;dropFromMarkets(c);c.reg=false;G.cars.push(c);delete c.lim;
   addLog('Куплен '+c.m.brand+' '+c.m.name+' за '+money(ap)+'.','a');sfx.buy();stamp('Куплено','var(--amber)');closeSheet();toast('Куплено: '+c.m.brand+' '+c.m.name);
 }
 
@@ -1375,8 +1464,8 @@ function finishSale(c,price,how){
   addLog((how||'Продан')+' '+c.m.brand+' '+c.m.name+' за '+money(price)+' ('+(profit>=0?'+':'')+money(profit)+').',profit>=0?'g':'r');
   sfx.cash();toast((profit>=0?'+':'')+money(profit)+' с этой сделки'+repNote);repNote='';stamp(profit>=0?'Продано':'В минус',profit>=0?'var(--green)':'var(--red)');if(profit>=0)burst();closeSheet();
 }
-function dealer(c){const bad=c.docs!=='ok',price=Math.round(trueValue(c)*(bad?rnd(.5,.6):rnd(.74,.82))/10)*10;finishSale(c,price,bad?'Сдан на выкуп со скидкой за документы':'Сдан на выкуп')}
-function listCar(c,price,hon){if(c.moving){toast('Машина в пути.');return}if(c.docs!=='ok'&&c.k.docs){toast('Сначала реши вопрос с документами.');return}c.listed={price,honest:!!hon};addLog(c.m.brand+' '+c.m.name+' выставлена за '+money(price)+'.','a');msg='Объявление опубликовано. Предложения придут завтра.';sfx.click()}
+function dealer(c){if(!sellDocsOk(c))return;const bad=c.docs!=='ok',price=Math.round(trueValue(c)*(bad?rnd(.5,.6):rnd(.74,.82))/10)*10;finishSale(c,price,bad?'Сдан на выкуп со скидкой за документы':'Сдан на выкуп')}
+function listCar(c,price,hon){if(c.moving){toast('Машина в пути.');return}if(!sellDocsOk(c))return;if(c.docs!=='ok'&&c.k.docs){toast('Сначала реши вопрос с документами.');return}c.listed={price,honest:!!hon};addLog(c.m.brand+' '+c.m.name+' выставлена за '+money(price)+'.','a');msg='Объявление опубликовано. Предложения придут завтра.';sfx.click()}
 function unlist(c){c.listed=null;c.ad=null;G.offers=G.offers.filter(o=>o.cid!==c.id);msg='Объявление снято.'}
 function regSale(o,c){
   G.reg=G.reg||{};const bad=defects(c)>0&&!(c.listed&&c.listed.honest);
@@ -1385,7 +1474,7 @@ function regSale(o,c){
   if(r.n===1)addLog('🤝 «'+o.who+'» доволен сделкой и может вернуться за новой машиной.','g');
   else addLog('🤝 Постоянный клиент «'+o.who+'»: покупок '+r.n+', платит до +'+Math.min(12,r.n*3)+'%.','g');
 }
-function acceptOffer(o){const c=G.cars.find(x=>x.id===o.cid);if(c){regSale(o,c);chatOffer(o);chatAdd('m',o,'Договорились, продаю за '+money(o.price)+'.');chatAdd('b',o,'Отлично, забираю! Спасибо.');repChange(c,c.listed&&c.listed.honest);finishSale(c,o.price,'Продан '+o.who+'.');chatSold(o)}}
+function acceptOffer(o){if(o.req){toast('Сначала ответь на просьбу покупателя.');return}const c=G.cars.find(x=>x.id===o.cid);if(c){regSale(o,c);chatOffer(o);chatAdd('m',o,'Договорились, продаю за '+money(o.price)+'.');chatAdd('b',o,'Отлично, забираю! Спасибо.');repChange(c,c.listed&&c.listed.honest);finishSale(c,o.price,'Продан '+o.who+'.');chatSold(o)}}
 function counterOffer(o){
   const c=G.cars.find(x=>x.id===o.cid);if(!c)return;
   const mid=Math.round((o.price+c.listed.price)/2/10)*10;
@@ -1396,7 +1485,7 @@ function counterOffer(o){
 function declineOffer(o){chatOffer(o);chatAdd('m',o,'Извини, не продаю по такой цене.');G.offers=G.offers.filter(x=>x!==o);render()}
 function buySlot(){
   if(G.slots>=8)return toast('Максимум мест.');
-  const cost=1500;if(G.cash<cost)return toast('Нужно '+money(cost)+'.');
+  const cost=Math.round(1500*fxMul());if(G.cash<cost)return toast('Нужно '+money(cost)+'.');
   G.cash-=cost;G.slots++;addLog('Арендовано место в гараже. Теперь '+G.slots+'.','a');sfx.buy();render();
 }
 
@@ -1411,7 +1500,8 @@ function nextDay(){
   G.day++;G.energy=ENERGY;if(typeof friendsDay==='function')friendsDay();if(typeof bizDay==='function')bizDay();
   if(G.disc>0)G.disc--;
   G.idx=clamp(G.idx+(1-G.idx)*.12+rnd(-.018,.018),.88,1.12);
-  const fee=G.salon?SALON[G.salon].rent:G.cars.length*2;if(fee){G.cash-=fee;addLog((G.salon?'Аренда салона':'Стоянка')+': −'+money(fee)+'.','r')}
+  G.fx=Math.round(clamp(fxNow()+(FX0-fxNow())*.03+rnd(-.45,.45),36,55)*100)/100;
+  const fee=Math.round((G.salon?SALON[G.salon].rent:G.cars.length*2)*fxMul());if(fee){G.cash-=fee;addLog((G.salon?'Аренда салона':'Стоянка')+': −'+money(fee)+'.','r')}
   G.tt.idle++;if(G.tt.idle>5&&G.tt.f>0)G.tt.f=Math.floor(G.tt.f*.98);
   const ad=Math.floor(G.tt.f/1000)*3;if(ad){G.cash+=ad;addLog('Реклама в блоге: +'+money(ad)+'.','g')}
   for(const c of G.cars)if(c.hype)c.hype=c.hype*.75<.02?0:c.hype*.75;
@@ -1429,11 +1519,11 @@ function nextDay(){
       if(!w||Math.random()>interp(c.listed.price/per)*w*boost)continue;
       if(G.offers.some(o=>o.cid===c.id&&o.bt===b.id))continue;
       const price=per>=c.listed.price?c.listed.price:Math.round(per*.97/10)*10;
-      G.offers.push({id:uid++,cid:c.id,price,who:rgWho||pick(b.names),reg:isReg,bt:b.id,perceived:per,tol:b.tol,exp:G.day+1});chatOffer(G.offers[G.offers.length-1]);
+      G.offers.push({id:uid++,cid:c.id,price,who:rgWho||pick(b.names),reg:isReg,bt:b.id,perceived:per,tol:b.tol,exp:G.day+1});{const o2=G.offers[G.offers.length-1];if(Math.random()<.3)o2.req=(PARTS.some(p=>c.cond[p[0]]<75)&&Math.random()<.6)?{t:'disc',pct:ri(4,9)}:{t:'insp'}}chatOffer(G.offers[G.offers.length-1]);
     }
   }
   G.market=G.market.filter(c=>c.sh?true:c.mega?(c.limAt||0)>Date.now():c.lim?c.lim>=G.day:Math.random()<.6);for(const k in G.cm)G.cm[k]=G.cm[k].filter(c=>c.sh||Math.random()<.6);G.imp=G.imp.filter(c=>c.sh||Math.random()<.65);processOrders();dailyExtras();sellerLeads();
-  for(const c of [...G.market.filter(x=>!x.sh),...Object.values(G.cm).flat().filter(x=>!x.sh)])c.ask=Math.max((c.m.type==='boat'||c.m.type==='plane')?2000000:400,Math.round(c.ask*.97/50)*50);
+  for(const c of [...G.market.filter(x=>!x.sh),...Object.values(G.cm).flat().filter(x=>!x.sh)])c.ask=Math.max((c.m.type==='boat'||c.m.type==='plane')?100000:400,Math.round(c.ask*.97/50)*50);
   fillMarket();
   partnerScout();
   dayEvent();
@@ -1447,7 +1537,9 @@ const BRK={engine:['Прогорела прокладка ГБЦ','Масло т
 function breakdowns(){
   for(const c of G.cars){
     if(c.moving)continue;const ty=c.m.type;if(ty==='boat'||ty==='plane')continue;
-    const risk=.012+Math.min(.03,Math.max(0,YEAR-c.year)*.0012)+Math.min(.02,(c.km||0)/1e7);
+    svcSet(c);if(G.day-c.svc===30)addLog('Пора на ТО: '+title(c)+' (масло, фильтры, колодки). Без ТО поломки будут чаще.','a');
+    const od=Math.max(0,(G.day-c.svc-30)/30);
+    const risk=(.012+Math.min(.03,Math.max(0,YEAR-c.year)*.0012)+Math.min(.02,(c.km||0)/1e7))*(1+Math.min(2,od*1.5));
     if(Math.random()>risk)continue;
     const ps=PARTS.filter(p=>c.cond[p[0]]>25);if(!ps.length)continue;
     const p=pick(ps),drop=ri(8,22);
@@ -1808,6 +1900,97 @@ function drawMoto(o,c,gy){
   o.fillStyle=vg(o,40,48,[[0,'#8f959e'],[1,'#3a3d44']]);o.beginPath();o.ellipse(226,42,5,3,-.3,0,7);o.fill();
   shadeRust(o,c,170,66,60,20);
 }
+function tankStyle(n){return /M4A3/.test(n)?'sherman':/Т-34/.test(n)?'t34':/Pz|Tiger|^I$/.test(n)?'tiger':/Mk\.4/.test(n)?'merk':/M1A2|Leopard|2A7|^2$/.test(n)?'west':'sov'}
+function drawTank(o,c){
+  const st=tankStyle(c.m.name),nm=c.m.name,PAL={sherman:['#59663a','#6b6f4a'],t34:['#4b5a2e','#5d6838'],tiger:['#b0a070','#4d5054'],sov:['#4a5a35','#6a7044','#8a7f5c'],west:['#4a4f3a','#a08e66','#3d4140'],merk:['#8a7d58','#4e5438']},pl=PAL[st]||PAL.sov,col=pl[c.id%pl.length],gm=a=>shade(col,a);
+  const trk=(x0,x1,y0,y1,nw,r,big)=>{const cy=(y0+y1)/2;
+    o.fillStyle='#101114';o.beginPath();o.roundRect(x0,y0,x1-x0,y1-y0,(y1-y0)/2);o.fill();
+    o.fillStyle=vg(o,y0,y1,[[0,'#3b3e45'],[.5,'#22242a'],[1,'#0b0c0e']]);o.beginPath();o.roundRect(x0+1.5,y0+1.5,x1-x0-3,y1-y0-3,(y1-y0)/2-1);o.fill();
+    o.strokeStyle='rgba(0,0,0,.55)';o.lineWidth=1;for(let xx=x0+8;xx<x1-8;xx+=5){o.beginPath();o.moveTo(xx,y0+1.5);o.lineTo(xx,y0+4.5);o.moveTo(xx,y1-1.5);o.lineTo(xx,y1-4.5);o.stroke()}
+    for(let i=0;i<nw;i++){const wx=x0+16+i*((x1-x0-32)/(nw-1));
+      o.fillStyle='#07080a';o.beginPath();o.arc(wx,cy+1,r,0,7);o.fill();
+      o.fillStyle=vg(o,cy-r,cy+r,[[0,'#59606b'],[1,'#1b1d22']]);o.beginPath();o.arc(wx,cy+1,r*.82,0,7);o.fill();
+      o.fillStyle='#8a909a';o.beginPath();o.arc(wx,cy+1,r*.34,0,7);o.fill();
+      o.fillStyle='#2a2c31';for(let k=0;k<6;k++){const an=k*1.047;o.beginPath();o.arc(wx+Math.cos(an)*r*.58,cy+1+Math.sin(an)*r*.58,.9,0,7);o.fill()}}
+    for(const sx of [x0+15,x1-15]){o.fillStyle='#14151a';o.beginPath();o.arc(sx,cy,r+1.5,0,7);o.fill();o.fillStyle='#3a3d44';o.beginPath();o.arc(sx,cy,r*.6,0,7);o.fill()}
+    for(let i=1;i<nw-1;i+=2){const wx=x0+16+i*((x1-x0-32)/(nw-1))+((x1-x0-32)/(nw-1))*.5;o.fillStyle='#0a0b0d';o.beginPath();o.arc(wx,y0-1,3.2,0,7);o.fill()}
+    o.fillStyle='rgba(0,0,0,.35)';o.fillRect(x0+6,y1-3,x1-x0-12,3)};
+  const barrel=(x0,y0,x1,y1,w,brake,fume)=>{tube(o,[[x0,y0],[x1,y1]],w,gm(-.3));if(fume){const fx=x0+(x1-x0)*.55,fy=y0+(y1-y0)*.55;o.fillStyle=gm(-.35);o.fillRect(fx-4,fy-w,8,w*2)}if(brake){o.fillStyle=gm(-.45);o.fillRect(x1-3,y1-w*.9,9,w*1.8)}};
+  if(st==='sherman'){
+    trk(60,262,98,122,6,8.5);
+    o.fillStyle=vg(o,72,100,[[0,gm(.25)],[1,gm(-.5)]]);poly(o,[[60,100],[96,76],[236,76],[266,100]]);o.fill();
+    o.fillStyle=gm(-.25);poly(o,[[262,100],[236,76],[250,80],[272,100]]);o.fill();
+    o.fillStyle=gm(-.4);o.beginPath();o.arc(76,86,9,0,7);o.fill();
+    barrel(176,62,258,58,3.3,false,false);
+    o.fillStyle=vg(o,48,78,[[0,gm(.3)],[.6,col],[1,gm(-.5)]]);o.beginPath();o.moveTo(128,76);o.quadraticCurveTo(130,50,158,48);o.lineTo(190,50);o.quadraticCurveTo(212,56,214,76);o.closePath();o.fill();
+    o.fillStyle=gm(-.3);o.beginPath();o.arc(160,48,6,Math.PI,0);o.fill();tube(o,[[176,40],[190,40]],1.6,'#8a909a');
+    o.fillStyle='#e8e8e8';poly(o,[[160,86],[164,80],[168,86],[166,92],[162,92]]);o.fill();
+  }else if(st==='t34'){
+    trk(56,266,102,124,5,10.5);
+    o.fillStyle=vg(o,78,104,[[0,gm(.22)],[1,gm(-.5)]]);poly(o,[[56,104],[100,82],[230,80],[270,98],[266,104]]);o.fill();
+    barrel(176,64,306,60,3.8,false,false);
+    o.fillStyle=vg(o,50,82,[[0,gm(.3)],[.6,col],[1,gm(-.55)]]);o.beginPath();o.moveTo(120,82);o.quadraticCurveTo(122,56,150,52);o.lineTo(200,52);o.quadraticCurveTo(222,58,226,82);o.closePath();o.fill();
+    o.fillStyle=gm(-.35);o.beginPath();o.arc(156,52,7,Math.PI,0);o.fill();
+    o.fillStyle='#ccd0d6';o.font='bold 12px sans-serif';o.fillText('★',190,74);
+  }else if(st==='tiger'){
+    trk(54,270,96,124,8,7.5);
+    o.fillStyle=vg(o,70,100,[[0,gm(.2)],[1,gm(-.5)]]);o.fillRect(70,76,190,24);o.fillStyle=gm(-.2);poly(o,[[54,100],[70,76],[70,100]]);o.fill();
+    o.fillStyle=vg(o,48,78,[[0,gm(.3)],[.6,col],[1,gm(-.55)]]);o.fillRect(112,48,112,30);
+    barrel(224,60,304,58,4.6,true,false);
+    o.fillStyle=gm(-.35);o.fillRect(124,40,22,10);o.fillStyle='#0c0d10';o.fillRect(128,42,14,2);
+    o.fillStyle='rgba(255,255,255,.2)';o.fillRect(70,77,190,2);
+  }else if(st==='merk'){
+    trk(58,268,98,122,6,8.5);
+    o.fillStyle=vg(o,76,100,[[0,gm(.22)],[1,gm(-.5)]]);poly(o,[[58,100],[66,84],[210,82],[270,98],[268,100]]);o.fill();
+    o.fillStyle=gm(-.2);o.fillRect(66,76,60,10);
+    barrel(196,64,300,60,3.8,false,true);
+    o.fillStyle=vg(o,50,82,[[0,gm(.3)],[.6,col],[1,gm(-.55)]]);poly(o,[[150,82],[156,56],[200,52],[236,62],[240,82]]);o.fill();
+    o.fillStyle=gm(-.35);o.fillRect(164,46,22,8);tube(o,[[210,52],[210,40]],1.4,'#8a909a');
+    o.strokeStyle='rgba(0,0,0,.4)';o.lineWidth=1;for(let i=0;i<4;i++){o.beginPath();o.moveTo(176+i*14,60);o.lineTo(176+i*14,80);o.stroke()}
+  }else if(st==='west'){
+    trk(54,272,98,124,7,8);
+    o.fillStyle=vg(o,78,100,[[0,gm(.2)],[1,gm(-.5)]]);poly(o,[[54,100],[84,82],[236,82],[274,100]]);o.fill();
+    o.fillStyle=gm(-.3);o.fillRect(60,80,210,3);
+    barrel(190,66,312,62,4.4,false,false);
+    o.fillStyle=vg(o,50,84,[[0,gm(.32)],[.6,col],[1,gm(-.6)]]);poly(o,[[110,84],[126,56],[214,52],[238,68],[232,84]]);o.fill();
+    o.fillStyle=gm(-.4);poly(o,[[214,52],[238,68],[226,70],[210,58]]);o.fill();
+    o.fillStyle=gm(-.35);o.fillRect(140,46,18,9);o.fillStyle='#0c0d10';o.fillRect(142,48,14,2);
+    tube(o,[[170,52],[170,38]],1.4,'#8a909a');o.fillStyle='rgba(255,255,255,.18)';o.fillRect(128,57,84,2);
+  }else{
+    trk(58,266,98,122,6,8.5);
+    o.fillStyle=vg(o,78,100,[[0,gm(.22)],[1,gm(-.5)]]);poly(o,[[58,100],[90,82],[236,82],[268,100]]);o.fill();
+    barrel(180,66,306,62,3.8,false,true);
+    o.fillStyle=vg(o,50,84,[[0,gm(.3)],[.6,col],[1,gm(-.55)]]);o.beginPath();o.moveTo(120,84);o.quadraticCurveTo(122,58,170,54);o.quadraticCurveTo(216,56,226,84);o.closePath();o.fill();
+    o.fillStyle=gm(-.35);o.beginPath();o.arc(158,56,6,Math.PI,0);o.fill();o.fillRect(184,48,12,6);
+    if(/Т-90М|Оплот/.test(nm)){o.fillStyle=gm(-.3);poly(o,[[124,80],[136,60],[148,62],[142,82]]);o.fill()}
+  }
+  {const eg=(x0,y0,w,h)=>{o.fillStyle='rgba(0,0,0,.45)';o.fillRect(x0,y0,w,h);o.strokeStyle='rgba(255,255,255,.12)';o.lineWidth=.6;for(let k=0;k<w;k+=2.4){o.beginPath();o.moveTo(x0+k,y0);o.lineTo(x0+k,y0+h);o.stroke()}};
+   const hatch=(hx,hy,w)=>{o.fillStyle=gm(-.45);o.beginPath();o.ellipse(hx,hy,w,w*.32,0,0,7);o.fill();o.fillStyle=gm(.1);o.beginPath();o.ellipse(hx,hy-.6,w*.8,w*.22,0,0,7);o.fill()};
+   const lamp=(lx,ly)=>{o.fillStyle='#e8d98a';o.beginPath();o.arc(lx,ly,1.8,0,7);o.fill();o.fillStyle='rgba(255,255,200,.25)';o.beginPath();o.arc(lx,ly,4,0,7);o.fill()};
+   const mg=(mx,my,dir)=>{tube(o,[[mx,my],[mx+dir*13,my-2]],1.3,'#15161a');o.fillStyle='#15161a';o.fillRect(mx-2,my-2.5,5,4)};
+   const cable=(x0,y0,x1,y1)=>{o.strokeStyle='#2a2d33';o.lineWidth=1.6;o.beginPath();o.moveTo(x0,y0);o.quadraticCurveTo((x0+x1)/2,y1+5,x1,y1);o.stroke()};
+   const smk=(sx,sy,n)=>{for(let k=0;k<n;k++){o.fillStyle='#15161a';o.fillRect(sx+k*3.4,sy,2.6,6)}};
+   if(st==='sherman'){eg(236,78,18,4);hatch(94,78,6);hatch(168,48,5);mg(186,44,1);lamp(70,92);smk(196,56,0);
+     o.fillStyle=gm(-.35);o.fillRect(100,72,18,5);o.fillStyle=gm(-.3);o.beginPath();o.ellipse(236,64,7,6,0,0,7);o.fill();
+     o.fillStyle=gm(-.5);o.beginPath();o.arc(146,66,5.5,0,7);o.fill();
+   }else if(st==='t34'){eg(222,82,24,4);hatch(106,84,6);hatch(172,52,5);lamp(66,98);
+     o.fillStyle=gm(-.3);o.fillRect(120,78,60,3);o.fillStyle='#2a2d33';o.beginPath();o.ellipse(260,100,5,3,0,0,7);o.fill();o.beginPath();o.ellipse(250,96,5,3,0,0,7);o.fill();
+   }else if(st==='tiger'){eg(236,77,20,4);hatch(90,76,6);hatch(134,46,5);lamp(66,92);o.fillStyle='#1a1b1f';o.fillRect(118,52,10,22);o.fillRect(206,60,8,14);
+     o.strokeStyle='rgba(0,0,0,.35)';o.lineWidth=1;for(let k=0;k<5;k++){o.beginPath();o.moveTo(76+k*34,78);o.lineTo(76+k*34,99);o.stroke()}
+     o.fillStyle=gm(-.4);o.fillRect(200,38,3,10);o.fillStyle='#1a1b1f';o.fillRect(124,52,3,22);smk(114,56,0);
+   }else if(st==='merk'){eg(70,76,40,5);hatch(176,56,5);mg(200,48,1);lamp(260,96);
+     o.fillStyle=gm(-.4);o.fillRect(70,74,50,4);for(let k=0;k<4;k++){o.fillStyle='#1b1c20';o.fillRect(206+k*4,62,3,8)}
+     o.fillStyle=gm(-.35);o.fillRect(100,96,150,4);
+   }else if(st==='west'){eg(216,82,22,4);hatch(138,52,4);hatch(176,50,4);mg(138,45,-1);lamp(262,97);smk(218,60,4);
+     o.fillStyle=gm(-.3);o.fillRect(100,70,120,2);o.fillStyle=gm(-.5);o.fillRect(70,94,204,8);
+     o.strokeStyle='rgba(0,0,0,.45)';o.lineWidth=1;for(let k=0;k<7;k++){o.beginPath();o.moveTo(76+k*29,94);o.lineTo(76+k*29,102);o.stroke()}
+     o.fillStyle='rgba(255,255,255,.12)';o.fillRect(70,94,204,1.5);o.fillStyle=gm(-.35);o.fillRect(108,84,26,5);
+   }else{eg(220,82,22,4);hatch(106,84,6);hatch(158,54,4);mg(192,50,1);lamp(262,97);smk(130,66,3);
+     o.fillStyle=gm(-.3);o.fillRect(70,78,26,5);o.fillStyle='#2a2d33';o.beginPath();o.ellipse(86,92,6,4,0,0,7);o.fill();
+     o.fillStyle=gm(-.3);o.fillRect(108,82,34,2);
+   }}
+  shadeRust(o,c,160,92,200,14);
+}
 function drawPlane(o,c,sub){
   const col=c.color,gm=a=>shade(col,a);
   const wheel=(wx,wy,r)=>{o.fillStyle='#08090b';o.beginPath();o.arc(wx,wy,r,0,7);o.fill();o.fillStyle=vg(o,wy-r,wy+r,[[0,'#c9ced6'],[1,'#6a707a']]);o.beginPath();o.arc(wx,wy,r*.5,0,7);o.fill();o.strokeStyle='rgba(255,255,255,.14)';o.lineWidth=.8;o.beginPath();o.arc(wx,wy,r*.85,Math.PI,Math.PI*1.7);o.stroke()};
@@ -1895,6 +2078,7 @@ function drawOther(x,c,W,H){
     x.save();x.beginPath();x.rect(0,0,W,wl);x.clip();deep(x,W,H);x.drawImage(OC,0,0,W,H);x.restore();
     foam(x,ext[0],ext[1],wl);return;
   }
+  if(c.m.sub==='tank'){const gy=122;bgStudio(x,W,H,gy-16);drawTank(o,c);if(known(c,'engine')&&c.cond.engine<40)smoke(o,rng(c.id*5+2),70,84,c.cond.engine<22);mirror(x,W,H,gy,.3,'rgba(14,15,19,.9)');pool(x,gy,150,10,.7);deep(x,W,H);x.drawImage(OC,0,0,W,H);return}
   const sub=c.m.sub||'prop',gy={prop:125,fighter:122,airliner:122,bizjet:122}[sub]||122;
   bgApron(x,W,H,110,c);drawPlane(o,c,sub);if(known(c,'engine')&&c.cond.engine<40)smoke(o,rng(c.id*5+3),250,64,c.cond.engine<22);
   mirror(x,W,H,gy,.22,'rgba(20,22,28,.9)');pool(x,gy,150,9,.75);deep(x,W,H);x.drawImage(OC,0,0,W,H);
@@ -2456,7 +2640,7 @@ function partsHtml(c,garage){
   }).join('');
 }
 function chipsHtml(c){
-  const o=['<span class="chip">'+c.year+'</span>','<span class="chip'+(c.k.roll?' r':'')+'">'+(c.k.roll?'реально '+kmU(c,c.km):kmU(c,c.shownKm))+'</span>','<span class="chip">'+c.colorName+'</span>','<span class="chip">'+TYPE_RU[c.m.type]+'</span>'];
+  const o=['<span class="chip">'+c.year+'</span>','<span class="chip'+(c.k.roll?' r':'')+'">'+(c.k.roll?'реально '+kmU(c,c.km):kmU(c,c.shownKm))+'</span>','<span class="chip">'+c.colorName+'</span>','<span class="chip">'+(c.m.sub==='tank'?'танк':TYPE_RU[c.m.type])+'</span>'];
   if(c.k.acc)o.push(c.acc?'<span class="chip r">следы ДТП</span>':'<span class="chip g">не бита</span>');
   if(c.k.docs)o.push(c.docs==='ok'?'<span class="chip g">документы ок</span>':'<span class="chip r">'+DOCS[c.docs][0].toLowerCase()+'</span>');
   if(c.imported)o.push('<span class="chip">из страны «'+IMP[c.imported].name+'»</span>');
@@ -2498,7 +2682,7 @@ function tabsHtml(){
 function viewHtml(){
   if(tab==='market'){
     if(!cityOpen(mcity))return cityBar()+lockedHtml(mcity);
-    const isVip=mf.type==='vip';const base=isVip?(G.vipm||[]):marketOf(mcity);let list=isVip?base.slice():base.filter(c=>(mf.type==='all'||c.m.type===mf.type)&&(!mf.price||askOf(c)<=mf.price));
+    const isVip=mf.type==='vip';const base=isVip?(G.vipm||[]):marketOf(mcity);let list=isVip?base.filter(rbAllow):base.filter(c=>rbAllow(c)&&(mf.type==='all'||c.m.type===mf.type)&&(!mf.price||askOf(c)<=mf.price));
     const key={new:c=>-c.born*1e6-c.id,price:c=>askOf(c),year:c=>-c.year,km:c=>c.shownKm}[mf.sort];
     list=list.slice().sort((a,b)=>key(a)-key(b));
     const chip=(g,v,l,cur)=>'<button class="fil'+(cur==v?' on':'')+'" data-a="filter" data-g="'+g+'" data-v="'+v+'" type="button">'+l+'</button>';
@@ -2512,7 +2696,7 @@ function viewHtml(){
   if(tab==='import'){
     let h='<h2>Привоз из-за границы</h2><div class="sub" style="margin-bottom:12px">Дешевле рынка, но с доставкой и пошлиной. В пути бывают задержки, помятый кузов и проблемы с растаможкой. Отчёт партнёра за $60 снимает часть неизвестности.</div>';
     if(G.orders.length)h+='<h2>В пути</h2><div class="log">'+G.orders.map(o=>'<div class="a"><b>'+esc(title(o.car))+'</b> · '+IMP[o.origin].name+'<br><span class="sub">'+(o.wait?'прибыл, ждёт места в гараже':'прибудет через '+Math.max(0,o.eta-G.day)+' дн.')+(o.late?' · задержка':'')+'</span></div>').join('')+'</div>';
-    for(const k of ['DE','US']){const list=G.imp.filter(x=>x.origin===k);h+='<h2>'+IMP[k].name+'</h2>'+(list.length?'<div class="grid">'+list.map(x=>impCardHtml(x)).join('')+'</div>':'<div class="empty">Сегодня пусто.</div>')}
+    for(const k of ['DE','US']){const list=G.imp.filter(x=>x.origin===k&&rbAllow(x));h+='<h2>'+IMP[k].name+'</h2>'+(list.length?'<div class="grid">'+list.map(x=>impCardHtml(x)).join('')+'</div>':'<div class="empty">Сегодня пусто.</div>')}
     return h;
   }
   if(tab==='biz')return bizHtml();
@@ -2520,12 +2704,13 @@ function viewHtml(){
     let h='<div class="r3" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><button class="btn'+(garView==='trade'?' pri':'')+'" data-a="gv" data-v="trade">Торговый гараж</button><button class="btn'+(garView==='mine'?' pri':'')+'" data-a="gv" data-v="mine">Мой гараж</button></div>';
     if(garView==='mine')return h+garHtml();
     h+=repHtml();
-    if(!G.cars.length&&G.market.length&&G.cash<Math.min(...G.market.map(x=>askOf(x))))h+='<div class="offer" style="margin-bottom:12px"><div><b>Ты на мели.</b> Денег не хватит даже на самую дешёвую тачку.</div><button class="btn pri" data-a="loan">Занять $1 500 у дяди</button></div>';
+    if(!G.cars.length&&G.market.length&&G.cash<Math.min(...G.market.filter(rbAllow).map(x=>askOf(x))))h+='<div class="offer" style="margin-bottom:12px"><div><b>Ты на мели.</b> Денег не хватит даже на самую дешёвую тачку.</div><button class="btn pri" data-a="loan">Занять $1 500 у дяди</button></div>';
+    h+='<div class="sub" style="margin-bottom:8px">Курс: '+fxNow().toFixed(2)+' ₴ за $1 · аренда и услуги в гривнах</div>';
     h+='<h2>Гараж · '+G.cars.length+'/'+cap()+' мест'+(G.salon?' · '+SALON[G.salon].name:'')+'</h2>';
     h+=G.cars.length?'<div class="grid">'+G.cars.map(c=>cardHtml(c,true)).join('')+'</div>':'<div class="empty">Гараж пуст. Загляни на рынок и найди тачку дешевле её цены.</div>';
     h+=partsShopHtml();
     h+=robHtml();
-    h+='<div style="margin-top:14px"><button class="btn" data-a="slot"'+(G.slots>=8?' disabled':'')+'>Арендовать ещё место <small>'+money(1500)+' · стоянка $5/день за машину</small></button></div>';
+    h+='<div style="margin-top:14px"><button class="btn" data-a="slot"'+(G.slots>=8?' disabled':'')+'>Арендовать ещё место <small>'+money(Math.round(1500*fxMul()))+' · стоянка $5/день за машину</small></button></div>';
     h+=collHtml();
     h+=ttHtml();
     h+=salonHtml();
@@ -2551,7 +2736,7 @@ function partsShopHtml(){
             :'<button class="btn" data-a="buypart" data-id="'+c.id+'" data-part="'+k+'">Купить деталь '+money(partPrice(c,k))+'</button>')+'</div>';
     }
   }
-  return '<h2>Магазин запчастей 🔧</h2>'+(n?rows:'<div class="empty">Тут продаются детали для ремонта. Когда в твоей машине найдётся поломка (проверь её в карточке), она появится здесь.</div>');
+  return '<h2>Магазин запчастей 🔧</h2>'+(partMul()>1?'<div class="sub" style="margin-bottom:8px">Цены ×5: пока на руках $20 000 и больше. Потратишь деньги, и цены вернутся.</div>':'')+(n?rows:'<div class="empty">Тут продаются детали для ремонта. Когда в твоей машине найдётся поломка (проверь её в карточке), она появится здесь.</div>');
 }
 function sheetHtml(c){
   if(G.imp.includes(c))return impSheet(c);
@@ -2563,7 +2748,9 @@ function sheetHtml(c){
   if(!own)h+='<div class="say">«'+esc(c.desc)+'»</div>';
   if(msg)h+='<div class="say" style="border-color:var(--blue)">'+esc(msg)+'</div>';
   h+='<h2 style="margin-top:14px">Состояние</h2>'+partsHtml(c,own);
+  if(own&&G.cars.includes(c))h+=docsBlock(c);
   if(!own){
+    h+='<button class="btn full" style="width:100%;margin-bottom:8px" data-a="crash" data-id="'+c.id+'">Отчёт о ДТП<small>'+uCost(crashUah())+'</small></button>';
     h+='<div class="acts"><button class="btn" data-a="look" data-id="'+c.id+'">Осмотреть<small>1 действие · кузов, салон</small></button><button class="btn" data-a="diag" data-id="'+c.id+'">Диагностика<small>$80 · 1 действие</small></button><button class="btn full" data-a="docs" data-id="'+c.id+'"'+(c.k.docs?' disabled':'')+'>Проверить документы<small>$40 · 1 действие</small></button></div>';
     h+='<h2 style="margin-top:14px">Торг</h2><div class="r3" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+[5,10,15,20].map(p=>'<button class="btn" data-a="haggle" data-id="'+c.id+'" data-pct="'+p+'">-'+p+'%<small>1 действие</small></button>').join('')+'</div><div class="say" style="font-size:12px">75% — продавец уступит, 25% — обидится и уедет.</div>';
     h+='<button class="btn pri full" style="width:100%" data-a="buy" data-id="'+c.id+'">Купить за '+money(askOf(c))+'</button>';
@@ -2643,7 +2830,8 @@ function phoneRender(){
         h+='<div class="bb '+(m.side==='m'?'me':'bu')+'">'+esc(m.text);
         if(m.pc)h+='<canvas class="sph" data-m="'+m.id+'" width="300" height="140"></canvas>';
         if(ld&&lastL)h+='<div class="ba"><button class="g" data-a="slbuy" data-id="'+ld.id+'" type="button">Купить '+money(askOf(ld.car))+'</button><button class="r" data-a="sldec" data-id="'+ld.id+'" type="button">Отказать</button></div>';
-        if(o&&last)h+='<div class="ba"><button class="g" data-a="chacc" data-id="'+o.id+'" type="button">Продать '+money(o.price)+'</button><button data-a="chcnt" data-id="'+o.id+'" type="button">Торг</button><button class="r" data-a="chdec" data-id="'+o.id+'" type="button">Отказать</button></div>';
+        if(o&&last&&o.req)h+='<div class="ba"><button class="g" data-a="rqyes" data-id="'+o.id+'" type="button">'+(o.req.t==="disc"?'Скинуть '+o.req.pct+'%':'Пустить мастера')+'</button><button class="r" data-a="rqno" data-id="'+o.id+'" type="button">Отказать</button></div>';
+        else if(o&&last)h+='<div class="ba"><button class="g" data-a="chacc" data-id="'+o.id+'" type="button">Продать '+money(o.price)+'</button><button data-a="chcnt" data-id="'+o.id+'" type="button">Торг</button><button class="r" data-a="chdec" data-id="'+o.id+'" type="button">Отказать</button></div>';
         h+='</div>';
       }
       h+='</div>';
@@ -2691,6 +2879,10 @@ document.addEventListener('click',e=>{
     case 'dealchip':dealSend(t.dataset.t);break;
     case 'repair':if(c){repair(c,t.dataset.part);render()}break;
     case 'buypart':if(c){buyPart(c,t.dataset.part);render()}break;
+    case 'regcar':if(c){regCar(c);render()}break;
+    case 'inspcar':if(c){inspCar(c);render()}break;
+    case 'svccar':if(c){svcCar(c);render()}break;
+    case 'crash':if(c){crashRep(c);render()}break;
     case 'wash':if(c){wash(c);render()}break;
     case 'list':if(c){listCar(c,+$('pr').value,$('hon')&&$('hon').checked);render()}break;
     case 'unlist':if(c){unlist(c);render()}break;
@@ -2707,6 +2899,8 @@ document.addEventListener('click',e=>{
     case 'phhome':phView='home';phoneRender();break;
     case 'phchat':phView='chat';phoneRender();break;
     case 'phdlg':phTo=t.dataset.nick;phView='dlg';phoneRender();break;
+    case 'rqyes':{const o=G.offers.find(x=>x.id===id);if(o)resolveReq(o,true);render();phoneRender();break}
+    case 'rqno':{const o=G.offers.find(x=>x.id===id);if(o)resolveReq(o,false);render();phoneRender();break}
     case 'chacc':{const o=G.offers.find(x=>x.id===id);if(o){acceptOffer(o);render()}phoneRender();break}
     case 'chcnt':{const o=G.offers.find(x=>x.id===id);if(o)counterOffer(o);phoneRender();break}
     case 'slbuy':{const l=(G.sell||[]).find(x=>x.id===id);if(l){leadBuy(l);render()}phoneRender();break}
@@ -3022,7 +3216,7 @@ async function raceAct(id,act,cid){
   win?sfx.cash():0;stamp(win?'Победа':'Поражение',win?'var(--green)':'var(--red)');save();render();
 }
 /* ---- auctions ---- */
-async function auctionCreate(c,start,mins){
+async function auctionCreate(c,start,mins){if(!sellDocsOk(c))return;
   if(c.moving)throw new Error('Машина в пути.');
   const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   await NET.db.doc('carsale/'+id).set({seller:NET.uid,price:start,title:title(c),car:cleanCar(c),status:'open',ts:Date.now(),auction:true,start,end:Date.now()+mins*60000,bid:0,bidder:null});
@@ -3221,7 +3415,7 @@ async function loanAct(id,act){
 }
 /* ---- car sales between friends ---- */
 function cleanCar(c){const o=JSON.parse(JSON.stringify(c));for(const k of ['listed','ad','moving','fsale','hype','vidDay'])delete o[k];o.k={};return o}
-async function sellToFriends(c,price){
+async function sellToFriends(c,price){if(!sellDocsOk(c))return;
   if(c.moving)throw new Error('Машина в пути.');
   const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   await NET.db.doc('carsale/'+id).set({seller:NET.uid,price,title:title(c),car:cleanCar(c),status:'open',ts:Date.now()});
@@ -3339,11 +3533,11 @@ function partnerHtml(){
   const lv=partLv(),P=PART_LV[lv],N=PART_LV[lv+1];
   return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔎 Напарник</b><span class="tag'+(lv?' g':'')+'">'+(lv?P.n:'не нанят')+'</span></div><div class="sub" style="margin:6px 0 10px">Каждый день сам обходит рынок, находит самые выгодные машины и проверяет их состояние. Находки помечены «🔎 Находка». '+(lv?'Сейчас: '+P.find+' находк'+(P.find===1?'а':'и')+' в день, зарплата '+money(P.wage)+'/день. Найдено всего: '+((G.part&&G.part.found)||0)+'.':'')+'</div>'+(N?'<button class="btn '+(lv?'':'pri ')+'full" style="width:100%" data-a="partner">'+(lv?'Повысить до «'+N.n+'»':'Нанять «'+N.n+'»')+'<small>'+money(N.cost)+' · зарплата '+money(N.wage)+'/день · '+N.find+' в день</small></button>':'<div class="sub">Максимальный уровень.</div>')+'</div>';
 }
-const RB_NEED=1000000;
+function rbNeed(){const n=G.rb||0;return n<4?[50000,100000,150000,150000][n]:Math.min(1000000,150000*(n-2))}
 function rbMul(){return 1+(G.rb||0)*.05}
 function rbStart(n){return Math.round(15000*(1+n*.5)/100)*100}
 function rebirth(){
-  if(netWorth()<RB_NEED)return toast('Нужен капитал '+money(RB_NEED)+'.');
+  if(netWorth()<rbNeed())return toast('Нужен капитал '+money(rbNeed())+'.');
   const n=(G.rb||0)+1,acc=G.acc,nw=Math.round(netWorth()),keep={rep:G.rep,tt:G.tt,day:G.day,lim:G.limSpawned,mega:G.market.find(x=>x.mega)};
   if(!confirm('Переродиться? Машины, деньги и бизнес сбросятся. Останутся репутация, подписчики, дни и бонусы: старт '+money(rbStart(n))+' и +'+(n*5)+'% к ценам покупателей.'))return;
   newGame();G.rb=n;if(acc)G.acc=acc;G.rep=keep.rep;G.tt=keep.tt;G.day=keep.day;G.limSpawned=keep.lim;if(keep.mega&&keep.mega.limAt>Date.now())G.market.push(keep.mega);G.cash=rbStart(n);G.stats.rbBest=Math.max(G.stats.rbBest||0,nw);
@@ -3351,8 +3545,8 @@ function rebirth(){
   save();tab='market';sheet=null;$('sheet').hidden=true;restartArm=false;animNext=true;render();sfx.win();toast('Перерождение №'+n);
 }
 function rbHtml(){
-  const n=G.rb||0,nw=netWorth(),ok=nw>=RB_NEED,pc=clamp(nw/RB_NEED*100,0,100);
-  return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔄 Перерождение</b><span class="tag'+(n?' g':'')+'">№ '+n+'</span></div><div class="sub" style="margin:6px 0 10px">Начни заново с бонусами навсегда. Репутация, подписчики и дни сохраняются: +50% к стартовым деньгам и +5% к ценам покупателей за каждое перерождение.</div><div class="meter"><i style="width:'+pc+'%;background:var(--blue)"></i></div><div class="sub" style="margin:6px 0 10px">Капитал '+money(nw)+' из '+money(RB_NEED)+'. Сейчас: старт '+money(rbStart(n))+', покупатели +'+n*5+'%. После: старт '+money(rbStart(n+1))+', +'+(n+1)*5+'%.</div><button class="btn '+(ok?'pri ':'')+'full" style="width:100%" data-a="rebirth"'+(ok?'':' disabled')+'>'+(ok?'Переродиться':'Нужно '+money(RB_NEED))+'</button></div>';
+  const n=G.rb||0,nw=netWorth(),ok=nw>=rbNeed(),pc=clamp(nw/rbNeed()*100,0,100);
+  return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔄 Перерождение</b><span class="tag'+(n?' g':'')+'">№ '+n+'</span></div><div class="sub" style="margin:6px 0 10px">Начни заново с бонусами навсегда. Репутация, подписчики и дни сохраняются: +50% к стартовым деньгам и +5% к ценам покупателей за каждое перерождение.</div><div class="meter"><i style="width:'+pc+'%;background:var(--blue)"></i></div><div class="sub" style="margin:6px 0 10px">Капитал '+money(nw)+' из '+money(rbNeed())+'. Сейчас: старт '+money(rbStart(n))+', покупатели +'+n*5+'%. После: старт '+money(rbStart(n+1))+', +'+(n+1)*5+'%.</div><button class="btn '+(ok?'pri ':'')+'full" style="width:100%" data-a="rebirth"'+(ok?'':' disabled')+'>'+(ok?'Переродиться':'Нужно '+money(rbNeed()))+'</button></div>';
 }
 function bizHtml(){
   bizInit();let h=partnerHtml()+rbHtml();
@@ -3792,7 +3986,7 @@ function socHtml(){
     const pr=NET.profiles[u]||{},fid=fr.find(f=>f.users.includes(u)&&f.status==='accepted').id;
     h+='<div class="frow">'+pcard(u)+
     ''+
-    '<div class="r3" style="grid-template-columns:1fr auto"><select class="inp" id="gn'+i+'">'+LOAN_AMOUNTS.map(a=>'<option value="'+a+'">'+money(a)+'</option>').join('')+'</select><button class="btn grn" data-a="gcash" data-u="'+esc(u)+'" data-i="'+i+'">Дать деньги</button></div>'+
+    '<div class="r3" style="grid-template-columns:1fr auto"><input class="inp" id="gn'+i+'" type="number" inputmode="numeric" min="1" step="1" value="1000" placeholder="Сумма, $"><button class="btn grn" data-a="gcash" data-u="'+esc(u)+'" data-i="'+i+'">Дать деньги</button></div>'+
     (G.cars.some(x=>!x.moving)?'<div class="r3" style="grid-template-columns:1fr auto"><select class="inp" id="gc'+i+'">'+G.cars.filter(x=>!x.moving).map(x=>'<option value="'+x.id+'">'+esc(title(x))+' '+x.year+'</option>').join('')+'</select><button class="btn grn" data-a="gcar" data-u="'+esc(u)+'" data-i="'+i+'">Подарить машину</button></div>':'')+
     (carOpts?'<div class="r3" style="grid-template-columns:1fr auto auto"><select class="inp" id="rcar'+i+'">'+carOpts+'</select><select class="inp" id="rst'+i+'">'+[500,1000,2500,5000,10000].map(a=>'<option value="'+a+'">'+money(a)+'</option>').join('')+'</select><button class="btn pri" data-a="raceadd" data-u="'+esc(u)+'" data-i="'+i+'">Заезд</button></div>':'')+
     '<div><button class="btn" style="min-height:34px;padding:6px 10px;font-size:13px;margin-right:8px" data-a="vgar" data-u="'+esc(u)+'">Посмотреть гараж</button><button class="btn dng" style="min-height:34px;padding:6px 10px;font-size:13px" data-a="fdel" data-fid="'+esc(fid)+'">Удалить из друзей</button></div></div>';
@@ -3884,7 +4078,7 @@ async function socAct(a,t){
     else if(a==='lcancel')await loanAct(d.lid,'cancel');
     else if(a==='lrepay')await loanAct(d.lid,'repay');
     else if(a==='lforgive')await loanAct(d.lid,'forgive');
-    else if(a==='gcash'){await giveCash(d.u,+$('gn'+d.i).value);toast('Запрос на перевод отправлен')}
+    else if(a==='gcash'){await giveCash(d.u,Math.floor(+$('gn'+d.i).value));toast('Запрос на перевод отправлен')}
     else if(a==='gok'){await giftAct(d.gid,'ok');toast('Деньги получены')}
     else if(a==='gno')await giftAct(d.gid,'no');
     else if(a==='gcancel')await giftAct(d.gid,'cancel');
