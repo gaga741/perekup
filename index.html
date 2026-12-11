@@ -801,7 +801,7 @@ function dailyExtras(){
     const cp=G.coll.reduce((s,c)=>s+trueValue(c),0),gain=Math.round(cp/5000*rnd(.7,1.3));
     if(gain>0)G.tt.f+=gain;
   }
-  if(G.tt.deal){
+  if(false&&G.tt.deal){
     const dl=DEALS.find(x=>x.id===G.tt.deal);
     if(G.tt.idle>4){G.tt.deal=null;addLog('«'+dl.name+'» расторг контракт: ты давно не снимал видео.','r')}
     else{G.cash+=dl.pay;addLog('Контракт «'+dl.name+'»: +'+money(dl.pay)+'.','g')}
@@ -1503,7 +1503,7 @@ function nextDay(){
   G.fx=Math.round(clamp(fxNow()+(FX0-fxNow())*.03+rnd(-.45,.45),36,55)*100)/100;
   const fee=Math.round((G.salon?SALON[G.salon].rent:G.cars.length*2)*fxMul());if(fee){G.cash-=fee;addLog((G.salon?'Аренда салона':'Стоянка')+': −'+money(fee)+'.','r')}
   G.tt.idle++;if(G.tt.idle>5&&G.tt.f>0)G.tt.f=Math.floor(G.tt.f*.98);
-  const ad=Math.floor(G.tt.f/1000)*3;if(ad){G.cash+=ad;addLog('Реклама в блоге: +'+money(ad)+'.','g')}
+  
   for(const c of G.cars)if(c.hype)c.hype=c.hype*.75<.02?0:c.hype*.75;
   G.offers=G.offers.filter(o=>o.exp>=G.day&&G.cars.some(c=>c.id===o.cid));
   for(const c of G.cars){
@@ -1513,7 +1513,7 @@ function nextDay(){
       continue;
     }
     const V=trueValue(c);
-    const repP=1+(repEff()-50)/50*.06,hd=c.listed.honest&&defects(c)>0,boost=SALON[G.salon].sell*(.75+repEff()/200)*(hd?.9:1)*(1+Math.min(.5,G.tt.f/20000))*(1+(c.hype||0))*(1+Math.min(.2,G.coll.reduce((s,x)=>s+trueValue(x),0)/800000))*(c.ad?c.ad.mu:1);
+    const repP=1+(repEff()-50)/50*.06,hd=c.listed.honest&&defects(c)>0,boost=SALON[G.salon].sell*(.75+repEff()/200)*(hd?.9:1)*(1+(c.hype||0))*(1+Math.min(.2,G.coll.reduce((s,x)=>s+trueValue(x),0)/800000))*(c.ad?c.ad.mu:1);
     for(let n=0;n<SALON[G.salon].draws+(G.rep>=75?1:0)+(c.ad&&c.ad.vip?1:0);n++){
       const b=pickBuyer(cityOf(c)),w=b.want(c,c.listed.price),rgN=Object.keys(G.reg||{}),isReg=rgN.length>0&&Math.random()<.3,rgWho=isReg?pick(rgN):null,rgB=isReg?Math.min(.12,G.reg[rgWho].n*.03):0,per=V*(1+rgB)*b.mult(c)*rnd(.95,1.04)*repP*(hd?.96:1)*(1+SALON[G.salon].vit)*rbMul()*(1+(c.hype||0)*.08)*cityF(c);
       if(!w||Math.random()>interp(c.listed.price/per)*w*boost)continue;
@@ -2712,7 +2712,6 @@ function viewHtml(){
     h+=robHtml();
     h+='<div style="margin-top:14px"><button class="btn" data-a="slot"'+(G.slots>=8?' disabled':'')+'>Арендовать ещё место <small>'+money(Math.round(1500*fxMul()))+' · стоянка $5/день за машину</small></button></div>';
     h+=collHtml();
-    h+=ttHtml();
     h+=salonHtml();
     h+=bankHtml();
     return h;
@@ -2759,7 +2758,7 @@ function sheetHtml(c){
     if(!c.k.docs)h+='<button class="btn full" style="width:100%;margin-bottom:8px" data-a="docs" data-id="'+c.id+'">Проверить документы<small>$40 · 1 действие</small></button>';
     else if(c.docs!=='ok')h+='<div class="say" style="border-color:var(--red)"><b>'+DOCS[c.docs][0]+'.</b> '+DOCS[c.docs][1]+'</div><button class="btn grn full" style="width:100%;margin-bottom:8px" data-a="fixdocs" data-id="'+c.id+'">Решить вопрос<small>'+money(docFixCost(c))+' · 1 действие</small></button>';
     const est=Math.max(500,knownValue(c)),lo=Math.round(est*.7/50)*50,hi=Math.round(est*1.5/50)*50,val=c.listed?c.listed.price:Math.round(est*1.1/50)*50;
-    h+=tuneHtml(c);h+='<h2>ТикТок</h2><div class="acts three" style="grid-template-columns:repeat(3,1fr)">'+Object.keys(TT_FMT).map(k=>{const f=TT_FMT[k];return '<button class="btn" data-a="film" data-id="'+c.id+'" data-f="'+k+'">'+f.name+'<small>'+(f.cost?money(f.cost)+' · ':'')+'1 действие</small></button>'}).join('')+'</div>'+(c.hype>.02?'<div class="sub">Ажиотаж вокруг машины: спрос +'+Math.round(c.hype*100)+'%</div>':'');
+    h+=tuneHtml(c);
     if(inColl){h+='<button class="btn full" style="width:100%;margin-top:12px" data-a="fromcoll" data-id="'+c.id+'">Вернуть в гараж на продажу</button>';return h}
     h+=cityBlock(c);
     h+='<h2>Продажа</h2>';
@@ -2932,6 +2931,9 @@ document.addEventListener('click',e=>{
     case 'partner':partnerHire();render();break;
     case 'rebirth':rebirth();break;
     case 'bizbuy':bizBuy(t.dataset.k);render();break;
+    case 'emphire':empHire(t.dataset.k);render();break;
+    case 'emppay':empPay(t.dataset.k);render();break;
+    case 'empfire':empFire(t.dataset.k);render();break;
     case 'dojob':doJob(+t.dataset.v);render();break;
     case 'vipgive':vipGive(+t.dataset.v,+t.dataset.c);render();break;
     case 'tune':if(c){tuneCar(c,t.dataset.k);render()}break;
@@ -3319,7 +3321,7 @@ function clubHtml(){
   if(cos.bd||cos.fr)h+='<div style="margin-top:8px"><button class="btn" data-a="cosoff">Снять всё</button></div>';
   return h;
 }
-function profileData(username,nick){return Object.assign({username,nick,worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:G.tt.f,t:Date.now()},profExtra())}
+function profileData(username,nick){return Object.assign({username,nick,worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:0,t:Date.now()},profExtra())}
 async function createAccount(username,nick,ph){
   username=(username||'').toLowerCase().trim();nick=(nick||'').trim();
   if(!/^[a-z0-9_]{3,16}$/.test(username))throw new Error('Логин: от 3 до 16 символов, латиница, цифры и _.');
@@ -3465,7 +3467,7 @@ function bizAsset(){if(!G||!G.biz)return 0;let s=0;for(const k of ['wash','svc']
 const VIP_BR=['Porsche','BMW','Mercedes','Audi','Lexus','Toyota','Land Rover','Range Rover','Jeep','Ford','Chevrolet','Nissan','Maserati','Bentley','Aston Martin','Ferrari','Lamborghini','McLaren','Jaguar','Volvo'];
 const VIP_NAMES=['Бизнесмен Артём','Депутат из Киева','Блогер Лера','Ресторатор Левон','Футболист Влад','Айтишник Дима','Директор завода','Дантист Ирина','Хозяин сети АЗС','Модель Алина'];
 function bizDay(){
-  bizInit();const b=G.biz;
+  bizInit();empDay();const b=G.biz;
   if(b.wash){const inc=Math.round(BIZ.wash.inc[b.wash]*rnd(.7,1.3));G.cash+=inc;if(G.day%5===0)addLog('Мойка принесла '+money(inc)+' за день.','g')}
   G.jobs=G.jobs.filter(j=>G.day<=j.exp);
   if(b.svc){
@@ -3539,7 +3541,7 @@ function rbStart(n){return Math.round(15000*(1+n*.5)/100)*100}
 function rebirth(){
   if(netWorth()<rbNeed())return toast('Нужен капитал '+money(rbNeed())+'.');
   const n=(G.rb||0)+1,acc=G.acc,nw=Math.round(netWorth()),keep={rep:G.rep,tt:G.tt,day:G.day,lim:G.limSpawned,mega:G.market.find(x=>x.mega)};
-  if(!confirm('Переродиться? Машины, деньги и бизнес сбросятся. Останутся репутация, подписчики, дни и бонусы: старт '+money(rbStart(n))+' и +'+(n*5)+'% к ценам покупателей.'))return;
+  if(!confirm('Переродиться? Машины, деньги и бизнес сбросятся. Останутся репутация, дни и бонусы: старт '+money(rbStart(n))+' и +'+(n*5)+'% к ценам покупателей.'))return;
   newGame();G.rb=n;if(acc)G.acc=acc;G.rep=keep.rep;G.tt=keep.tt;G.day=keep.day;G.limSpawned=keep.lim;if(keep.mega&&keep.mega.limAt>Date.now())G.market.push(keep.mega);G.cash=rbStart(n);G.stats.rbBest=Math.max(G.stats.rbBest||0,nw);
   addLog('🔄 Перерождение №'+n+'! Стартовый капитал '+money(G.cash)+', покупатели платят на '+(n*5)+'% больше.','g');
   save();tab='market';sheet=null;$('sheet').hidden=true;restartArm=false;animNext=true;render();sfx.win();toast('Перерождение №'+n);
@@ -3548,8 +3550,74 @@ function rbHtml(){
   const n=G.rb||0,nw=netWorth(),ok=nw>=rbNeed(),pc=clamp(nw/rbNeed()*100,0,100);
   return '<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">🔄 Перерождение</b><span class="tag'+(n?' g':'')+'">№ '+n+'</span></div><div class="sub" style="margin:6px 0 10px">Начни заново с бонусами навсегда. Репутация, подписчики и дни сохраняются: +50% к стартовым деньгам и +5% к ценам покупателей за каждое перерождение.</div><div class="meter"><i style="width:'+pc+'%;background:var(--blue)"></i></div><div class="sub" style="margin:6px 0 10px">Капитал '+money(nw)+' из '+money(rbNeed())+'. Сейчас: старт '+money(rbStart(n))+', покупатели +'+n*5+'%. После: старт '+money(rbStart(n+1))+', +'+(n+1)*5+'%.</div><button class="btn '+(ok?'pri ':'')+'full" style="width:100%" data-a="rebirth"'+(ok?'':' disabled')+'>'+(ok?'Переродиться':'Нужно '+money(rbNeed()))+'</button></div>';
 }
+/* ---- Сотрудники ---- */
+const EMP={
+ mech:{n:'Механик',e:'🔧',cost:3000,d:'Каждый день чинит самую убитую деталь в твоём гараже и приносит деньги с мастерской.'},
+ sell:{n:'Продавец',e:'🤝',cost:4000,d:'Приносит процент от стоимости выставленных на продажу машин.'},
+ mgr:{n:'Менеджер',e:'📋',cost:6000,d:'Ведёт дела и приносит процент от капитала.'}
+};
+const EMP_PAY=7,EMP_OFF=20;
+function empInit(){if(!G.emp)G.emp={}}
+function empEarn(k){
+  if(k==='mech'){const v=G.cars.reduce((s,c)=>s+trueValue(c),0);return Math.round(Math.min(300,60+v*.003)*rnd(.8,1.2))}
+  if(k==='sell'){const v=G.cars.filter(c=>c.listed).reduce((s,c)=>s+trueValue(c),0);return Math.round(Math.min(400,80+v*.004)*rnd(.8,1.2))}
+  return Math.round(Math.min(500,120+netWorth()*.0015)*rnd(.8,1.2));
+}
+function empDay(){
+  empInit();
+  for(const k in EMP){
+    const e=G.emp[k];if(!e)continue;
+    if(e.off){if(G.day<e.off)continue;e.off=0;e.due=G.day+EMP_PAY;addLog('Сотрудник «'+EMP[k].n+'» вернулся к работе.','g')}
+    const inc=empEarn(k);
+    G.cash+=inc;e.debt+=inc*.5;e.unp+=inc;e.tot+=inc;
+    if(k==='mech'&&G.cars.length){
+      let best=null;for(const c of G.cars){if(c.moving)continue;for(const p of PARTS){const v=c.cond[p[0]];if(v<90&&(!best||v<best.v))best={c,p:p[0],v}}}
+      if(best){best.c.cond[best.p]=Math.min(98,best.v+6)}
+    }
+    const left=e.due-G.day;
+    if(e.debt<=0){e.due=G.day+EMP_PAY;continue}
+    if(left<=0){
+      const take=Math.min(Math.max(0,G.cash),Math.round(e.unp));
+      G.cash-=take;e.debt=0;e.unp=0;e.off=G.day+EMP_OFF;
+      addLog('😡 «'+EMP[k].n+'» не получил зарплату: уволился на '+EMP_OFF+' дней и забрал всё заработанное ('+money(take)+').','r');toast('«'+EMP[k].n+'» забрал '+money(take));
+    }else if(left===2)addLog('⚠️ «'+EMP[k].n+'»: через 2 дня зарплата '+money(Math.round(e.debt))+'. Не заплатишь, он уйдёт.','a');
+  }
+}
+function empHire(k){
+  empInit();const E=EMP[k];if(G.emp[k])return;
+  if(G.cash<E.cost)throw new Error('Не хватает денег: нужно '+money(E.cost)+'.');
+  G.cash-=E.cost;G.emp[k]={day:G.day,debt:0,unp:0,tot:0,due:G.day+EMP_PAY,off:0};
+  addLog('Нанят сотрудник: '+E.n+' за '+money(E.cost)+'.','a');sfx.buy();stamp('Нанят','var(--green)');save();
+}
+function empPay(k){
+  empInit();const e=G.emp[k];if(!e)return;const amt=Math.ceil(e.debt);
+  if(amt<=0)return toast('Долга по зарплате нет.');
+  if(G.cash<amt)throw new Error('Не хватает денег: нужно '+money(amt)+'.');
+  G.cash-=amt;e.debt=0;e.unp=0;e.due=G.day+EMP_PAY;
+  addLog('Зарплата «'+EMP[k].n+'»: −'+money(amt)+'.','a');sfx.cash();save();toast('Зарплата выплачена');
+}
+function empFire(k){
+  empInit();const e=G.emp[k];if(!e)return;
+  if(e.debt>0)throw new Error('Сначала выплати зарплату: '+money(Math.ceil(e.debt))+'.');
+  if(!confirm('Уволить сотрудника «'+EMP[k].n+'»?'))return;
+  delete G.emp[k];addLog('Уволен: '+EMP[k].n+'.','a');save();
+}
+function empHtml(){
+  empInit();let h='<h2>Сотрудники</h2><div class="sub" style="margin-bottom:8px">Работают за тебя: деньги идут тебе, но половина заработанного — их зарплата. Платить надо раз в '+EMP_PAY+' дней. Не заплатишь: уйдут на '+EMP_OFF+' дней и заберут всё, что заработали.</div>';
+  for(const k in EMP){
+    const E=EMP[k],e=G.emp[k];
+    h+='<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">'+E.e+' '+E.n+'</b><span class="tag'+(e?' g':'')+'">'+(e?(e.off?'ушёл':'работает'):'не нанят')+'</span></div><div class="sub" style="margin:6px 0 8px">'+E.d+'</div>';
+    if(!e)h+='<button class="btn pri full" style="width:100%" data-a="emphire" data-k="'+k+'">Нанять<small>'+money(E.cost)+'</small></button>';
+    else{
+      h+='<div class="sub">Заработал всего: '+money(Math.round(e.tot))+'. '+(e.off?'Вернётся на дне '+e.off+'.':'Зарплата к выплате: <b style="color:var(--fg)">'+money(Math.ceil(e.debt))+'</b>'+(e.debt>0?' · осталось дней: '+Math.max(0,e.due-G.day):''))+'</div>';
+      h+='<div class="acts" style="margin-top:8px"><button class="btn grn" data-a="emppay" data-k="'+k+'"'+(e.debt>0&&!e.off?'':' disabled')+'>Выплатить зарплату</button><button class="btn" data-a="empfire" data-k="'+k+'">Уволить</button></div>';
+    }
+    h+='</div>';
+  }
+  return h;
+}
 function bizHtml(){
-  bizInit();let h=partnerHtml()+rbHtml();
+  bizInit();let h=partnerHtml()+empHtml()+rbHtml();
   for(const k of ['wash','svc']){
     const B=BIZ[k],lv=G.biz[k];
     h+='<div class="tt" style="margin-bottom:10px"><div class="ct"><b style="font:700 20px var(--disp);text-transform:uppercase">'+B.name+'</b><span class="tag'+(lv?' g':'')+'">'+(lv?'ур. '+lv+' из 5':'не открыт')+'</span></div><div class="sub" style="margin:6px 0 10px">'+B.desc+'</div>'+
@@ -3628,7 +3696,7 @@ function runShow(c,k){
 function tuneHtml(c){
   const T=c.tune||{};
   let h='<h2>Тюнинг</h2><div class="acts three" style="grid-template-columns:repeat(3,1fr)">'+TUNE.map(t=>'<button class="btn" data-a="tune" data-id="'+c.id+'" data-k="'+t[0]+'"'+(T[t[0]]?' disabled':'')+'>'+t[1]+'<small>'+(T[t[0]]?'установлено':money(tuneCost(c,t))+' · +'+Math.round(t[3]*100)+'% цена')+'</small></button>').join('')+'</div>';
-  h+='<div class="sub" style="margin:6px 0 10px">Тюнинг растит интерес в ТикТоке и шансы на шоу. Цена машины растёт меньше, чем стоит тюнинг.</div>';
+  h+='<div class="sub" style="margin:6px 0 10px">Тюнинг повышает шансы на шоу. Цена машины растёт меньше, чем стоит тюнинг.</div>';
   h+='<h2>Шоу и заезды</h2><div class="acts three" style="grid-template-columns:repeat(3,1fr)">'+Object.keys(SHOWS).map(k=>{const S=SHOWS[k],fee=Math.max(100,Math.round(Math.sqrt(c.m.val)*S.fee*5/10)*10);return '<button class="btn" data-a="show" data-id="'+c.id+'" data-k="'+k+'"'+(c.showDay===G.day?' disabled':'')+'>'+S.name+'<small>взнос '+money(fee)+'</small></button>'}).join('')+'</div>';
   h+='<div class="sub" style="margin:6px 0 10px">Дрифт-шоу: '+SHOWS.drift.hint+' Заезд: '+SHOWS.drag.hint+' Автошоу: '+SHOWS.meet.hint+'</div>';
   return h;
@@ -3652,8 +3720,7 @@ const ACH=[
  ['show1','Первый заезд','Поучаствуй в шоу',()=>G.st2.shows>=1],
  ['wins3','Дрифтер','Выиграй 3 шоу',()=>G.st2.wins>=3],
  ['wins10','Звезда шоу','Выиграй 10 шоу',()=>G.st2.wins>=10],
- ['tt10k','Инфлюенсер','10 000 подписчиков',()=>G.tt.f>=10000],
- ['coll3','Коллекционер','3 машины в коллекции',()=>G.coll.length>=3],
+  ['coll3','Коллекционер','3 машины в коллекции',()=>G.coll.length>=3],
  ['rep90','Имя на рынке','Репутация 90',()=>G.rep>=90],
  ['rep1k','Легенда рынка','Репутация 1 000',()=>G.rep>=1000],
  ['br3','Сеть','Открой 3 филиала',()=>Object.values(G.br).filter(Boolean).length>=3],
@@ -3913,7 +3980,7 @@ async function pushNow(){
       const gj=JSON.stringify({name:g.name,theme:g.theme,items:its,cars:cs});
       if(gj!==NET.lastGar&&gj.length<200000){NET.lastGar=gj;await NET.db.doc('locks/garage_'+NET.uid).set({t:Date.now(),json:gj})}
     }catch(e){}
-    if(NET.prof)await NET.db.doc('profiles/'+NET.uid).update(Object.assign({worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:G.tt.f,t:Date.now()},profExtra()));
+    if(NET.prof)await NET.db.doc('profiles/'+NET.uid).update(Object.assign({worth:Math.round(netWorth()),cash:Math.round(G.cash),day:G.day,rep:Math.round(G.rep),f:0,t:Date.now()},profExtra()));
   }catch(e){}
 }
 async function cloudLoad(){
